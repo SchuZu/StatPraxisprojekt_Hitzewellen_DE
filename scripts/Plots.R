@@ -1,9 +1,51 @@
+library(DEplotting)
+
+vorschlag.theme <- theme(
+  plot.title = element_text(
+    size = 20,
+    face = "bold",
+    color = "black",
+    margin = margin(b = 5),
+    family = "Z003"
+  ),
+  plot.subtitle = element_text(
+    size = 12,
+    color = "#A0A0A0",
+    margin = margin(b = 10)
+  ),
+  plot.caption = element_text(
+    size = 7,
+    color = "black",
+    margin = margin(t = 5),
+    hjust = 1
+  ),
+  axis.text = element_text(
+    size = 7,
+    color = "#404040"
+  ),
+  plot.title.position = "plot",
+  panel.grid.minor = element_blank(),
+  panel.grid.major = element_line(
+    linetype = "dotted",
+    linewidth = .3,
+    color = "#C0C0C0"
+  ),
+  panel.grid.major.x = element_blank(),
+  panel.background = element_blank()
+)
+
 #Extremtage pro Jahr, deutscher Durchschnitt
-day.max.analysis |> 
+xtrm.p.yr <- day.max.analysis |> 
   filter(Ort.ID == 9999, year(Datum) != 2026) |>
   group_by('Jahr' = year(Datum)) |> 
   summarise('Extremtage' = sum(Extrem)) |>
-  ggplot(aes(Jahr, Extremtage)) + geom_line() #geom_smooth?
+  ggplot(aes(Jahr, Extremtage)) +
+  geom_line() + #geom_smooth?
+  labs(
+    title = "Extremtage pro Jahr",
+    subtitle = "deutscher Durchschnitt",
+    caption = "Schnitt aus 16 deutschen Standorten"
+  )
 
 #Extremtage pro Jahr Balken, deutscher Durchschnitt
 day.max.analysis |>
@@ -157,7 +199,6 @@ heat.waves |>
 # Deutschlandkarte mit Messstationen plotten 
 #https://cran.r-project.org/web/packages/DEplotting/DEplotting.pdf
 #https://codeberg.org/BBEdata/DEplotting
-library(DEplotting)
 download_geo(2022, 2022)
 messstationen.orte <- data.frame(
                         Gemeinde = c("Berlin", "Braunlage", "Bremen", "Essen", 
@@ -174,3 +215,4 @@ map_plot(data = messstationen.orte, map_section = "DE", level = "kreis",
 map_plot(data = messstationen.orte, map_section = "DE", level = "gemeinde", 
          var = "daten", year = 2022, geo_year = "", add_labels = FALSE, palette = "Yellow")
 
+xtrm.p.yr + vorschlag.theme
