@@ -18,3 +18,9 @@ R paket zu unserem thema: https://github.com/robwschlegel/heatwaveR/tree/master
 -Schalttage
 
 -Hitzewellen fehlende Werte?
+
+Workflow: neues Package installieren (weil renv):
+>install.packages("~package.name~")
+#Code schreiben, der das Package braucht
+>renv::status() #sollte zeigen, dass Package installiert ist, aber nicht im Lockfile
+>renv::snapshot()
