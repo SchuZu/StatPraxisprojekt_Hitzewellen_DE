@@ -1,38 +1,47 @@
 library(DEplotting)
 
-vorschlag.theme <- theme(
-  plot.title = element_text(
-    size = 20,
-    face = "bold",
-    color = "black",
-    margin = margin(b = 5),
-    family = "Z003"
-  ),
-  plot.subtitle = element_text(
-    size = 12,
-    color = "#A0A0A0",
-    margin = margin(b = 10)
-  ),
-  plot.caption = element_text(
-    size = 7,
-    color = "black",
-    margin = margin(t = 5),
-    hjust = 1
-  ),
-  axis.text = element_text(
-    size = 7,
-    color = "#404040"
-  ),
-  plot.title.position = "plot",
-  panel.grid.minor = element_blank(),
-  panel.grid.major = element_line(
-    linetype = "dotted",
-    linewidth = .3,
-    color = "#C0C0C0"
-  ),
-  panel.grid.major.x = element_blank(),
-  panel.background = element_blank()
-)
+vorschlag.theme <- theme_bw(base_size = 12) +
+  theme(
+    plot.title = element_text(
+      size = 20,
+      face = "bold",
+      color = "black",
+      margin = margin(b = 5),
+      family = "Z003"
+    ),
+    plot.subtitle = element_text(
+      size = 12,
+      color = "#444444",
+      margin = margin(b = 10)
+    ),
+    plot.caption = element_text(
+      size = 7,
+      color = "black",
+      margin = margin(t = 5),
+      hjust = 1
+    ),
+    axis.text = element_text(
+      size = 9,
+      color = "black"
+    ),
+    plot.title.position = "plot",
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(
+      linetype = "dotted",
+      linewidth = .3,
+      color = "#C0C0C0"
+    ),
+    panel.grid.major.x = element_blank(),
+    panel.background = element_blank(),
+    plot.background = element_rect(
+      color = "#70A9C5",
+      fill = NA,
+      linewidth = 3
+    ),
+    legend.position = "top",
+    legend.justification = "right",
+    legend.key.width = grid::unit(15, "pt")
+  )
 
 #Extremtage pro Jahr, deutscher Durchschnitt
 xtrm.p.yr <- day.max.analysis |> 
@@ -215,4 +224,36 @@ map_plot(data = messstationen.orte, map_section = "DE", level = "kreis",
 map_plot(data = messstationen.orte, map_section = "DE", level = "gemeinde", 
          var = "daten", year = 2022, geo_year = "", add_labels = FALSE, palette = "Yellow")
 
-xtrm.p.yr + vorschlag.theme
+#Extremtage pro Jahr
+temp.df <- day.max.analysis |>
+  filter(year(Datum) != 2026) |>
+  group_by('Jahr' = year(Datum), Ort.ID) |>
+  summarise('Extrem.yr' = sum(Extrem, na.rm = TRUE)) |>
+  ungroup() |>
+  group_by(Ort.ID) |>
+  mutate('Lauf.extrem.yr' = LaufendesMittel(Extrem.yr, 5),
+         Extrem.yr = ifelse(Extrem.yr == 0, NA, Extrem.yr))
+
+xtrm.p.yr <- ggplot(temp.df ,aes(Jahr)) +
+  geom_line(data = filter(temp.df, Ort.ID != 9999),
+            mapping = aes(y = Extrem.yr, group = Ort.ID, colour = "einzelne Orte")) + 
+  geom_line(data = filter(temp.df, Ort.ID == 9999),
+            mapping = aes(y = Extrem.yr, colour = "dt. Mittel"),
+            linewidth = 1.5) +
+  geom_line(data = filter(temp.df, Ort.ID == 9999),
+            mapping = aes(y = Lauf.extrem.yr, colour = "dt. gleitendes Mittel\n(5 Jahre, rückwärts)"),
+            linewidth = 1.5,
+            alpha = 2 / 3) + 
+  labs(title = "Extremtage pro Jahr",
+       subtitle = "deutscher Mittelwert",
+       y = "Extremtage pro Jahr",
+       x = "Jahr",
+       colour = "") +
+  scale_colour_manual(values = c(
+    "einzelne Orte" = "#BBBBBB",
+    "dt. Mittel" = "black",
+    "dt. gleitendes Mittel\n(5 Jahre, rückwärts)" = "red"
+  )) +
+  vorschlag.theme
+
+rm(temp.df)

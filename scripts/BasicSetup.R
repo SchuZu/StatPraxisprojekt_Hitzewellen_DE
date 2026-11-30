@@ -10,10 +10,10 @@ library(lubridate)
 library(ggplot2)
 
 #Funktion für laufendes Mittel
-#gemittelte Spalte: l.m.col; Anzahl gemittelter Zeilen: anzahl
+#gemittelte Spalte: l.m.col; Anzahl gemittelter Zeilen: anzahl (standard: 4)
 #je größer 'anzahl', desto glatter die Kurve
 #Output: Vektor mit gleicher Länge wie Input
-laufendes.Mittel <- \(l.m.col, anzahl) {
+LaufendesMittel <- \(l.m.col, anzahl = 4) {
   vec <- rep(NA, length(l.m.col))
   for (i in anzahl:length(l.m.col)) {
     vec[[i]] <- mean(l.m.col[(i - anzahl + 1):i])
