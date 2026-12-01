@@ -3,16 +3,16 @@ library(DEplotting)
 vorschlag.theme <- theme_bw(base_size = 12) +
   theme(
     plot.title = element_text(
-      size = 20,
+      size = 25,
       face = "bold",
       color = "black",
-      margin = margin(b = 5),
+      margin = margin(b = 5, t = 15, l = 15),
       family = "Z003"
     ),
     plot.subtitle = element_text(
-      size = 12,
+      size = 18,
       color = "#444444",
-      margin = margin(b = 10)
+      margin = margin(b = 10, l = 15)
     ),
     plot.caption = element_text(
       size = 7,
@@ -246,7 +246,37 @@ xtrm.p.yr <- ggplot(temp.df ,aes(Jahr)) +
             alpha = 2 / 3) + 
   labs(title = "Extremtage pro Jahr",
        subtitle = "deutscher Mittelwert",
+       caption = "Mittelwert aus THW von 16 Standorten",
        y = "Extremtage pro Jahr",
+       x = "Jahr",
+       colour = "") +
+  scale_colour_manual(values = c(
+    "einzelne Orte" = "#BBBBBB",
+    "dt. Mittel" = "black",
+    "dt. gleitendes Mittel\n(5 Jahre, rückwärts)" = "red"
+  )) +
+  vorschlag.theme
+
+rm(temp.df)
+
+temp.df <- heat.waves |>
+  filter(year(Beginn) != 2026) |>
+  count(Ort.ID, 'Jahr' = year(Beginn))
+#Hitzewellen pro Jahr
+hw.p.yr <- ggplot(temp.df ,aes(Jahr)) +
+  geom_line(data = filter(temp.df, Ort.ID != 9999),
+            mapping = aes(y = n, group = Ort.ID, colour = "einzelne Orte")) + 
+  geom_line(data = filter(temp.df, Ort.ID == 9999),
+            mapping = aes(y = n, colour = "dt. Mittel"),
+            linewidth = 1.5) +
+  geom_line(data = filter(temp.df, Ort.ID == 9999),
+            mapping = aes(y = LaufendesMittel(n, 5), colour = "dt. gleitendes Mittel\n(5 Jahre, rückwärts)"),
+            linewidth = 1.5,
+            alpha = 2 / 3) + 
+  labs(title = "Hitzewellen pro Jahr",
+       subtitle = "deutscher Mittelwert",
+       caption = "Mittelwert aus THW von 16 Standorten",
+       y = "Hitzewellen pro Jahr",
        x = "Jahr",
        colour = "") +
   scale_colour_manual(values = c(
