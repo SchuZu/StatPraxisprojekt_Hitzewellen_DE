@@ -1,0 +1,122 @@
+---
+title: "Analyse der Entwicklung von Temperaturextremtagen und Hitzewellen
+in Deutschland"
+author: "Gero ,Levin, Eric"
+date: "2026"
+format: 
+  revealjs:
+    slide-number: c
+    embed-resources: true
+editor: visual
+---
+
+```{r setup, include=FALSE}
+source("scripts/BasicSetup.R")
+source("scripts/Plots.R")
+```
+
+## Agenda
+
+1.  Überblick und Definitionen
+2.  Datenanalyse
+3.  Zusammenfassung
+
+## Überblick
+
+-   Erhebungsart: Panelstudie
+-   16 Stationen verteilt über Deutschland
+-   Daten des Deutschen Wetterdienstes
+-   Stündliche Werte
+-   Zeitzone: UTC
+-   Daten von 01.01.1951 - 01.01.2026
+
+## Stationen in Deutschland
+
+## Definitionen
+
+-   Temperaturextremtag:
+
+-   Hitzewelle:
+
+-   Mittleren Intensität:
+
+-   Kumulierte Intensität:
+
+## Extremtage in Deutschland
+
+```{r}
+#| echo: false
+
+xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
+```
+
+## Hitzewellen in Deutschland
+
+```{r}
+#| echo: false
+
+heatwavesyearly +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Durschnittliche Dauer der Hitzewellen
+
+```{r}
+#| echo: false
+
+f2duration +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Mittlere Intensität der Hitzewellen
+
+```{r}
+#| echo: false
+
+f2mi +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Kumulierte Intensität der Hitzewellen
+
+```{r}
+#| echo: false
+
+f2ci +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Regionale Unterschiede
+
+```{r}
+#| echo: false
+
+xtrm.p.yr +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Saisonale Unterschiede
+
+```{r}
+#| echo: false
+
+xtrm.p.yr +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Assoziation Dauer - Mittlere Intenstität
+
+```{r}
+#| echo: false
+
+correlationf4 +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Zusammenfassung
+
+----
+
+## Quellen
+
+----

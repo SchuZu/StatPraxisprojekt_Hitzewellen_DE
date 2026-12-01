@@ -72,7 +72,7 @@ day.max.analysis |>
   geom_boxplot()
 
 #Hitzewellen pro Jahr, deutscher Durchschnitt
-heat.waves |>
+heatwavesyearly <- heat.waves |>
   filter(Ort.ID == 9999, year(Beginn) != 2026) |>
   group_by('Jahr' = year(Beginn)) |>
   summarise('Hitzewellen' = n()) |>
@@ -117,7 +117,7 @@ intensity.c |>
   ggplot(aes(Jahr, Intensität.k)) + geom_line()
 
 #Dauer vs. Intensität von Hitzewellen, nur die stationen
-heat.waves |>
+correlationf4 <- heat.waves |>
   filter(Ort.ID != 9999) |>
   ggplot(aes(Dauer, Intensität.m)) + 
   geom_bin_2d(binwidth = c(1, 1/3)) +
@@ -127,7 +127,7 @@ heat.waves |>
               color = "red")
 
 #f2 dauer
-heat.waves |>
+f2duration <- heat.waves |>
   filter(year(Beginn) != 2026, Ort.ID != 9999) |>
   group_by('Jahr' = year(Beginn)) |>
   summarise('Dauer.m' = mean(Dauer)) |>
@@ -141,7 +141,7 @@ heat.waves |>
   ) 
 
 #f2 mittlere Intensität
-heat.waves |>
+f2mi <- heat.waves |>
   filter(year(Beginn) != 2026, Ort.ID != 9999) |>
   group_by('Jahr' = year(Beginn)) |>
   summarise('Intensität.m' = mean(Intensität.m)) |>
@@ -155,7 +155,7 @@ heat.waves |>
   )
 
 #f2 kumulierte Intensität
-intensity.c |>
+f2ci <- intensity.c |>
   filter(Jahr != 2026, Ort.ID != 9999) |>
   group_by(Jahr) |>
   summarise('Intensität.k' = mean(Intensität.k)) |>
