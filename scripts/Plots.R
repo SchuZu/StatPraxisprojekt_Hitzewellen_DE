@@ -15,7 +15,7 @@ vorschlag.theme <- theme_bw(base_size = 12) +
       margin = margin(b = 10, l = 15)
     ),
     plot.caption = element_text(
-      size = 7,
+      size = 10,
       color = "black",
       margin = margin(t = 5),
       hjust = 1
@@ -138,7 +138,7 @@ f2duration <- heat.waves |>
     method = "lm",
     se = FALSE,
     color = "red"
-  ) 
+  )
 
 #f2 mittlere Intensität
 f2mi <- heat.waves |>
@@ -262,6 +262,7 @@ rm(temp.df)
 temp.df <- heat.waves |>
   filter(year(Beginn) != 2026) |>
   count(Ort.ID, 'Jahr' = year(Beginn))
+
 #Hitzewellen pro Jahr
 hw.p.yr <- ggplot(temp.df ,aes(Jahr)) +
   geom_line(data = filter(temp.df, Ort.ID != 9999),
@@ -287,3 +288,25 @@ hw.p.yr <- ggplot(temp.df ,aes(Jahr)) +
   vorschlag.theme
 
 rm(temp.df)
+
+#Dauer der Hitzewellen
+dur.hw.abs <- heat.waves |>
+  filter(year(Beginn) != 2026, Ort.ID != 9999) |>
+  mutate('Jahr' = year(Beginn),
+         Dauer = factor(case_when(
+           Dauer < 5 ~ "kurz (3-4 Tage)",
+           Dauer < 8 ~ "mittel (5-7 Tage)",
+           .default = "lang (>7 Tage)"
+         ),
+         levels = c("kurz (3-4 Tage)", "mittel (5-7 Tage)", "lang (>7 Tage)"),
+         ordered = TRUE)) |>
+  count(Jahr, Dauer) |>
+  ggplot(aes(Jahr, n, fill = Dauer)) +
+  geom_col(position = position_fill(reverse = TRUE)) +
+  scale_fill_manual(values = c("#FFBF00", "#FF8800", "#FF0000")) + 
+  labs(title = "Dauer der Hitzewellen",
+       subtitle = "Anteile",
+       y = "Anteil",
+       x = "Jahr") +
+  vorschlag.theme
+
