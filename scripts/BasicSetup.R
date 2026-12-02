@@ -21,6 +21,19 @@ LaufendesMittel <- \(l.m.col, anzahl = 4) {
   vec
 }
 
+#Goodman-Kruskal-Gamma Koeffizient
+GKGamma <- \(v1, v2) {
+  n <- length(v2)
+  stopifnot(length(v1) == n)
+  res <- c(0, 0)
+  for (i in seq_len(length(v1) - 1)) {
+    #kon- und diskordante Paare finden
+    kd <- ifelse(v1[[i]] < v1[(i + 1):n] & v2[[i]] < v2[(i + 1):n] | v1[[i]] > v1[(i + 1):n] & v2[[i]] > v2[(i + 1):n], 1, 
+             ifelse(v1[[i]] > v1[(i + 1):n] & v2[[i]] < v2[(i + 1):n] | v1[[i]] < v1[(i + 1):n] & v2[[i]] > v2[(i + 1):n], -1, 0))
+    res <- res + c(sum(kd[kd > 0]), sum(kd[kd < 0]))
+  }
+  return((res[[1]] + res[[2]]) / sum(abs(res)))
+}
 
 #import data
 raw.data <- read_csv("data/raw/data_OBS_DEU_PT1H_T2M.csv")

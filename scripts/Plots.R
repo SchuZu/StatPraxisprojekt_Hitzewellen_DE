@@ -120,14 +120,24 @@ intensity.c |>
   ggplot(aes(Jahr, Intensität.k)) + geom_line()
 
 #Dauer vs. Intensität von Hitzewellen, nur die stationen
-correlationf4 <- heat.waves |>
-  filter(Ort.ID != 9999) |>
-  ggplot(aes(Dauer, Intensität.m)) + 
+temp.df <- heat.waves |>
+  filter(Ort.ID != 9999)
+
+correlationf4 <- ggplot(temp.df, aes(Dauer, Intensität.m)) + 
   geom_bin_2d(binwidth = c(1, 1/3)) +
   scale_fill_gradient(low = "#E0E1FF", high = "#111166") +
-  geom_smooth(method = "loess", 
+  geom_smooth(method = "lm", 
               se = FALSE, 
-              color = "red")
+              color = "red") +
+  labs(title = "Assoziation Hitzewellen",
+       subtitle = "Dauer und mittlere Intensität",
+       fill = "Anzahl",
+       caption = paste0("Pearson: ", round(cor(temp.df$Dauer, temp.df$Intensität.m), 4),
+                        "\nGoodman Kruskal Gamma: ", round(GKGamma(temp.df$Dauer, temp.df$Intensität.m), 4),
+                        "\nSpearman: ", round(cor(temp.df$Dauer, temp.df$Intensität.m, method = "spearman"), 4))) +
+  vorschlag.theme
+
+rm(temp.df)
 
 #f2 dauer
 f2duration <- heat.waves |>
@@ -232,10 +242,10 @@ ggplot() +
           size = 4.0) + 
   coord_sf() +
   theme_bw() +
-  xlab("Longitude") +
-  ylab("Latitude") +
-  labs(color = "kumulative Intensität")
-  ggtitle("DWD Weather Stations")
+  labs(color = "kumulative Intensität",
+       title = "DWD Weather Stations",
+       x = "Longitude",
+       y = "Latitude")
 
 #Extremtage pro Jahr
 temp.df <- day.max.analysis |>
