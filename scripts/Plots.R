@@ -1,4 +1,7 @@
-library(DEplotting)
+library(geodata)
+library(sf)
+library(terra)
+
 
 vorschlag.theme <- theme_bw(base_size = 12) +
   theme(
@@ -205,24 +208,29 @@ heat.waves |>
   geom_smooth(method = "lm", se = FALSE, color = "red") +
   facet_wrap(~ Saison, ncol = 2) 
 
-# Deutschlandkarte mit Messstationen plotten 
-#https://cran.r-project.org/web/packages/DEplotting/DEplotting.pdf
-#https://codeberg.org/BBEdata/DEplotting
-download_geo(2022, 2022)
-messstationen.orte <- data.frame(
-                        Gemeinde = c("Berlin", "Braunlage", "Bremen", "Essen", 
-                        "Freiburg im Breisgau","Freudenstadt", "Gardelegen", 
-                        "Garmisch-Partenkirchen", "Leipzig", 
-                        "Tauche", #Lindenberg ist Ortsteil der Gemeinde Tauche
-                        "List auf Sylt", "Regensburg", "Rostock", "Trier", 
-                        "Würzburg", "Mannheim"),
-                        AGS = c("11000000", "03153016", "04011000", "05113000", "08311000", "08237028", "15081135", "09180117", "14713000", "12067493", "01054078", "09362000", "13003000", "07211000", "09663000", "08222000"),
-                        daten = 1)
+#lädt borders von Deutschland aus dem geodata-package
+germany <- gadm(country = "Germany", level = 1, path = ".")
+#ändert Obiges ins sf-format
+germany <- sf::st_as_sf(germany)
+#GPS-Daten aus https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication
+wetterstationen.gps <- data.frame(SDO_IDs[-17], "Lat" = c(52.4676, 51.7234, 53.0451, 51.4041, 48.0232, 48.4538, 52.5129, 47.483, 51.3151, 52.209, 55.011,
+                                                          49.0425, 54.1803, 49.7479, 49.7704, 49.5063),
+                                  "Long" = c(13.402, 10.6021, 8.7981, 6.9677, 7.8343, 8.409, 11.3942, 11.0621, 12.4462,
+                                             14.118, 8.4125, 12.1019, 12.0808, 6.6583, 9.9576, 8.5584))
 
-map_plot(data = messstationen.orte, map_section = "DE", level = "kreis", 
-         var = "daten", year = 2022, geo_year = "", add_labels = FALSE, palette = "Yellow")
-map_plot(data = messstationen.orte, map_section = "DE", level = "gemeinde", 
-         var = "daten", year = 2022, geo_year = "", add_labels = FALSE, palette = "Yellow")
+
+wetterstationen.gps <- sf::st_as_sf(wetterstationen.gps, coords=c('Long', 'Lat'), crs = crs(germany))
+#plottet Deutschlandkarte mit state boundaries und den Wetterstationen mit Achsenbeschriftungen Long und lat
+ggplot() + 
+  geom_sf(data = germany, 
+          colour = "grey10",
+          fill = "#fff7bc") + 
+  geom_sf(data = wetterstationen.gps, size = 3) + 
+  coord_sf() +
+  theme_bw() +
+  xlab("Longitude") +
+  ylab("Latitude") +
+  ggtitle("DWD Weather Stations")
 
 #Extremtage pro Jahr
 temp.df <- day.max.analysis |>

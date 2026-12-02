@@ -5,3 +5,6 @@
 
 # Ignoriert die rohen Daten beim Pushen
 data/raw/
+
+#heruntergeladene Deutschlandkarte mit state boundaries
+gadm/
