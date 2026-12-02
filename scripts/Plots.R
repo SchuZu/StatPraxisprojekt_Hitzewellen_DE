@@ -213,10 +213,12 @@ germany <- gadm(country = "Germany", level = 1, path = ".")
 #ändert Obiges ins sf-format
 germany <- sf::st_as_sf(germany)
 #GPS-Daten aus https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication
-wetterstationen.gps <- data.frame(SDO_IDs[-17], "Lat" = c(52.4676, 51.7234, 53.0451, 51.4041, 48.0232, 48.4538, 52.5129, 47.483, 51.3151, 52.209, 55.011,
+wetterstationen.gps <- data.frame("Ort.ID" = SDO_IDs[-17], "Lat" = c(52.4676, 51.7234, 53.0451, 51.4041, 48.0232, 48.4538, 52.5129, 47.483, 51.3151, 52.209, 55.011,
                                                           49.0425, 54.1803, 49.7479, 49.7704, 49.5063),
                                   "Long" = c(13.402, 10.6021, 8.7981, 6.9677, 7.8343, 8.409, 11.3942, 11.0621, 12.4462,
                                              14.118, 8.4125, 12.1019, 12.0808, 6.6583, 9.9576, 8.5584))
+
+wetterstationen.gps <- left_join(wetterstationen.gps, intensity.c.gesamt, by = join_by(Ort.ID))
 
 
 wetterstationen.gps <- sf::st_as_sf(wetterstationen.gps, coords=c('Long', 'Lat'), crs = crs(germany))
@@ -225,11 +227,14 @@ ggplot() +
   geom_sf(data = germany, 
           colour = "grey10",
           fill = "#fff7bc") + 
-  geom_sf(data = wetterstationen.gps, size = 3) + 
+  geom_sf(data = wetterstationen.gps,
+          aes(col = Intensität.k.gesamt),
+          size = 4.0) + 
   coord_sf() +
   theme_bw() +
   xlab("Longitude") +
   ylab("Latitude") +
+  labs(color = "kumulative Intensität")
   ggtitle("DWD Weather Stations")
 
 #Extremtage pro Jahr

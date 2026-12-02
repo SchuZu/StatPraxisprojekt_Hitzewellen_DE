@@ -225,3 +225,9 @@ intensity.c <- heat.waves |>
   #Mitte der Hitzewelle für Jahreszuordnung
   group_by(Ort.ID, 'Jahr' = year(Beginn + floor(as.integer(days(Ende-Beginn))/172800))) |> 
   summarise('Intensität.k' = sum(Dauer * Intensität.m))
+
+#kum. Intensität über den gesamten Auswertungszeitraum 
+intensity.c.gesamt <- heat.waves |>
+  group_by(Ort.ID) |>
+  mutate("Ort.ID" = as.numeric(as.character(Ort.ID))) |>
+  summarise('Intensität.k.gesamt' = sum(Dauer*Intensität.m))
