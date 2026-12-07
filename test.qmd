@@ -1,7 +1,7 @@
 ---
-title: "Analyse der Entwicklung von Temperaturextremtagen und Hitzewellen
+title: "Analyse der Entwicklung von Temperaturextremtagen und Hitzewellen 
 in Deutschland"
-author: "Gero ,Levin, Eric"
+author: "Gero, Levin, Eric"
 date: "2026"
 format: 
   revealjs:
@@ -13,6 +13,7 @@ editor: visual
 ```{r setup, include=FALSE}
 source("scripts/BasicSetup.R")
 source("scripts/Plots.R")
+source("scripts/FinalPlots.R")
 ```
 
 ## Agenda
@@ -23,24 +24,24 @@ source("scripts/Plots.R")
 
 ## Überblick
 
--   Erhebungsart: Panelstudie
--   16 Stationen verteilt über Deutschland
--   Daten des Deutschen Wetterdienstes
--   Stündliche Werte
--   Zeitzone: UTC
--   Daten von 01.01.1951 - 01.01.2026
+- Erhebungsart: Panelstudie
+- 16 Stationen verteilt über Deutschland
+- Daten des Deutschen Wetterdienstes
+- Stündliche Werte
+- Zeitzone: UTC
+- Daten von 01.01.1951 - 01.01.2026
 
 ## Stationen in Deutschland
 
 ## Definitionen
 
--   Temperaturextremtag:
+- Temperaturextremtag:
 
--   Hitzewelle:
+- Hitzewelle:
 
--   Mittleren Intensität:
+- Mittleren Intensität:
 
--   Kumulierte Intensität:
+- Kumulierte Intensität:
 
 ## Extremtage in Deutschland
 
@@ -64,6 +65,9 @@ heatwavesyearly +
 ```{r}
 #| echo: false
 
+dur.hw.abs +
+  theme(plot.background = element_rect(colour = NA))
+
 f2duration +
   theme(plot.background = element_rect(colour = NA))
 ```
@@ -72,8 +76,10 @@ f2duration +
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
 
-f2mi +
+m.int() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -81,8 +87,10 @@ f2mi +
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
 
-f2ci +
+k.int() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -109,14 +117,14 @@ xtrm.p.yr +
 ```{r}
 #| echo: false
 
-correlationf4 +
+cor.mI.dur() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
 ## Zusammenfassung
 
-----
+---
 
 ## Quellen
 
-----
+---

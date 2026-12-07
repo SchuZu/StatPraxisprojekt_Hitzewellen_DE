@@ -1,6 +1,7 @@
 library(geodata)
 library(sf)
 library(terra)
+library(ggplot2)
 
 
 vorschlag.theme <- theme_bw(base_size = 12) +
@@ -287,7 +288,7 @@ temp.df <- heat.waves |>
   count(Ort.ID, 'Jahr' = year(Beginn))
 
 #Hitzewellen pro Jahr
-hw.p.yr <- ggplot(temp.df ,aes(Jahr)) +
+hw.p.yr <- ggplot(temp.df, aes(Jahr)) +
   geom_line(data = filter(temp.df, Ort.ID != 9999),
             mapping = aes(y = n, group = Ort.ID, colour = "einzelne Orte")) + 
   geom_line(data = filter(temp.df, Ort.ID == 9999),

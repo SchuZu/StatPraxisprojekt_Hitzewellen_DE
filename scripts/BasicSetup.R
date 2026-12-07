@@ -7,7 +7,6 @@
 library(readr)
 library(dplyr)
 library(lubridate)
-library(ggplot2)
 
 #Funktion für laufendes Mittel
 #gemittelte Spalte: l.m.col; Anzahl gemittelter Zeilen: anzahl (standard: 4)
