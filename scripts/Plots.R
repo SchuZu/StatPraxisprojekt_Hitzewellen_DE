@@ -334,3 +334,82 @@ dur.hw.abs <- heat.waves |>
        x = "Jahr") +
   vorschlag.theme
 
+
+#f2 dauer
+f2.dura <- heat.waves |>
+  filter(year(Beginn) != 2026, Ort.ID != 9999) |>
+  mutate(Jahr = year(Beginn)) |>
+  group_by(Jahr) |>
+  mutate(Dauer.m = mean(Dauer)) |>
+  ungroup() |>
+  mutate(Dauer = factor(case_when(
+    Dauer == 3 ~ "3 Tage",
+    Dauer == 4 ~ "4 Tage",
+    Dauer == 5 ~ "5 Tage",
+    Dauer == 6 ~ "6 Tage",
+    Dauer >= 7 ~ "7+ Tage"
+  ),
+  levels = c("3 Tage", "4 Tage", "5 Tage",
+             "6 Tage", "7+ Tage"),
+  ordered = TRUE)) |>
+  count(Jahr, Dauer, Dauer.m) |>
+  group_by(Jahr) |>
+  mutate(Anteil = n / sum(n),
+         Hoehe = Anteil * Dauer.m) |>
+  ungroup() |>
+  ggplot(aes(Jahr, Hoehe, fill = Dauer)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  scale_fill_manual(values = c("#FFDF00", "#FFBF00",
+                               "#FF8800", "#FF4400",
+                               "#FF0000")) +
+  labs(title = "Dauer der Hitzewellen",
+       y = "Durchschnittliche Dauer",
+       x = "Jahr") +
+  vorschlag.theme
+
+
+
+#f3 saisonal
+anz.hw.jahreszeit <- heat.waves |>
+  filter(year(Beginn) >= 1980,
+         year(Beginn) <= 2025,
+         Ort.ID != 9999) |>
+  mutate(Jahr = year(Beginn),
+         Tag = format(Beginn, "%m-%d"),
+         Jahreszeit = factor(case_when(
+           Tag < format(dates[2], "%m-%d") ~ "Winter",
+           Tag < format(dates[3], "%m-%d") ~ "Frühling",
+           Tag < format(dates[4], "%m-%d") ~ "Sommer",
+           .default = "Herbst"
+         ),
+         levels = c("Winter", "Frühling", "Sommer", "Herbst"))) |>
+  count(Jahr, Jahreszeit) |>
+  mutate(n = n / 16) |> #vielleicht statt 16 
+  ggplot(aes(Jahr, n, fill = Jahreszeit)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  scale_fill_manual(values = c("blue", "green", "red", "yellow")) + # farben müssen noch ausgewählt werden
+  labs(title = "Anzahl der Hitzewellen",
+       y = "Anzahl der Hitzewellen",
+       x = "Jahr") +
+  vorschlag.theme
+  
+  
+  
+  
+  
+  
+  
+  #Dauer vs. Intensität von Hitzewellen, deutscher Mittelwert
+  f4correlation <- heat.waves |>
+    filter(Ort.ID != 9999) |>
+    ggplot(aes(Dauer, Intensität.m)) +
+    geom_bin_2d(binwidth = c(1, 1/2)) +
+    scale_fill_gradient(
+      low = "#FFF0B3",
+      high = "#990000",
+      trans = "sqrt"
+    ) +
+    labs(title = "Dauer und Intensität von Hitzewellen",
+         x = "Dauer",
+         y = "Mittlere Intensität") +
+    vorschlag.theme

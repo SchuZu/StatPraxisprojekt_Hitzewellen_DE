@@ -24,24 +24,26 @@ source("scripts/FinalPlots.R")
 
 ## Überblick
 
-- Erhebungsart: Panelstudie
-- 16 Stationen verteilt über Deutschland
-- Daten des Deutschen Wetterdienstes
-- Stündliche Werte
-- Zeitzone: UTC
-- Daten von 01.01.1951 - 01.01.2026
+-   Erhebungsart: Panelstudie
+-   16 Stationen verteilt über Deutschland
+-   Daten des Deutschen Wetterdienstes
+-   Stündliche Werte
+-   Zeitzone: UTC
+-   Daten von 01.01.1951 - 01.01.2026
+
+## Datenqualität
 
 ## Stationen in Deutschland
 
+```{r}
+
+```
+
 ## Definitionen
 
-- Temperaturextremtag:
+-   Schwelle: Abhängig von Station und Tag Referenzzeitraum: 1951-1980 Schwelle: 0,9-Quantil für Höchsttemperaturen
 
-- Hitzewelle:
-
-- Mittleren Intensität:
-
-- Kumulierte Intensität:
+Extremtage: Höchstemperatur überschreitet die Schwelle
 
 ## Extremtage in Deutschland
 
@@ -50,6 +52,16 @@ source("scripts/FinalPlots.R")
 
 xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
 ```
+
+## Definitionen 
+
+Hitzewelle: 3 Extremtage in folge
+
+Mittlere Intensität: Mittlere Abweichung der Temperatur während einer Hitzewelle von Temperaturen vom Refernzzeitraum
+
+Kumulierte Intensität: Summe der Produkte aus mittlerer Intensität und dauer über einen Zeitraum
+
+Beispiel: 4 Hitzewelle mit je 5 Tagen und einer mittleren Intensität von 3
 
 ## Hitzewellen in Deutschland
 
@@ -123,8 +135,8 @@ cor.mI.dur() +
 
 ## Zusammenfassung
 
----
+------------------------------------------------------------------------
 
 ## Quellen
 
----
+------------------------------------------------------------------------
