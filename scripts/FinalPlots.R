@@ -41,11 +41,12 @@ vorschlag.theme <- theme_bw(base_size = 12) +
       fill = NA,
       linewidth = 3
     ),
+    plot.margin = margin(t = 15, r = 15, b = 15, l = 15, unit = "pt"),
     legend.position = "top",
     legend.justification = "right",
     legend.key.width = grid::unit(15, "pt"),
-    geom.col = element_geom(fill = "steelblue")
-  )
+    geom.col = element_geom(fill = "steelblue"),
+    geom.point = element_geom(colour = "steelblue"))
 
 #Einführung
 
@@ -136,7 +137,7 @@ m.int <- \() {
               mapping = aes(y = Durchschnitt, colour = "dt. Mittel"),
               linewidth = 1.5) +
     geom_line(data = mean.df,
-              mapping = aes(y = l.Durchschnitt, colour = "dt. gleitendes Mittel\n(5 Jahre, rückwärts)"),
+              mapping = aes(y = l.Durchschnitt, colour = "dt. gleitendes Mittel\n(5 Jahre, zentriert)"),
               linewidth = 1.5,
               alpha = 2 / 3) + 
     labs(title = "mittlere Intensität pro Jahr",
@@ -148,11 +149,11 @@ m.int <- \() {
     scale_colour_manual(values = c(
       "einzelne Orte" = "#BBBBBB",
       "dt. Mittel" = "black",
-      "dt. gleitendes Mittel\n(5 Jahre, rückwärts)" = "red")) +
+      "dt. gleitendes Mittel\n(5 Jahre, zentriert)" = "red")) +
     vorschlag.theme
 }
 
-k.int <- \() {
+c.int <- \() {
   mean.df <- intensity.c |>
     filter(Ort.ID != 9999, Jahr != 2026) |>
     group_by(Jahr) |>
@@ -167,7 +168,7 @@ k.int <- \() {
               mapping = aes(y = Durchschnitt, colour = "dt. Mittel"),
               linewidth = 1.5) +
     geom_line(data = mean.df,
-              mapping = aes(y = l.Durchschnitt, colour = "dt. gleitendes Mittel\n(5 Jahre, rückwärts)"),
+              mapping = aes(y = l.Durchschnitt, colour = "dt. gleitendes Mittel\n(5 Jahre, zentriert)"),
               linewidth = 1.5,
               alpha = 2 / 3) + 
     labs(title = "kumulierte Intensität pro Jahr",
@@ -179,12 +180,98 @@ k.int <- \() {
     scale_colour_manual(values = c(
       "einzelne Orte" = "#BBBBBB",
       "dt. Mittel" = "black",
-      "dt. gleitendes Mittel\n(5 Jahre, rückwärts)" = "red")) +
+      "dt. gleitendes Mittel\n(5 Jahre, zentriert)" = "red")) +
     vorschlag.theme
 }
 
 #Frage 3
+cor.mI.loc <- \() {
+  temp.df <- heat.waves |>
+    filter(Ort.ID != 9999, year(Beginn) != 2026) |>
+    group_by(Ort.ID) |>
+    summarise('m.Intensität' = mean(Intensität.m),
+              'Anzahl' = n(),
+              'Dauer' = mean(Dauer)) |>
+    inner_join(station.gps) |>
+    st_as_sf(coords=c('Long', 'Lat'), crs = crs(germany), remove = FALSE)
+  cor.lat.mI <- cor(temp.df$Lat, temp.df$m.Intensität, method = "spearman") |>
+    round(3)
+  cor.long.mI <- cor(temp.df$Long, temp.df$m.Intensität, method = "spearman") |>
+    round(3)
+  ggplot() + 
+    geom_sf(data = germany, 
+            colour = "grey10",
+            fill = "#fff7bc") + 
+    geom_sf(data = temp.df,
+            aes(col = m.Intensität),
+            size = 4.0) + 
+    coord_sf() +
+    labs(color = "m. Intensität [°C]",
+         title = "mittlere Intensität regional",
+         subtitle = "nach Wetterstationen",
+         tag = paste0("Spearman:
+            \n  Long. - m. Int.:\n   ", cor.long.mI, 
+            "\n  Lat. - m. Int.:\n   ", cor.lat.mI),
+         x = "Longitude",
+         y = "Latitude") +
+    scale_color_gradient(low = "#102A44", high = "#55B0F6") +
+    vorschlag.theme +
+    theme(plot.margin = margin(r = 50, l = 15, t = 15, b = 15),
+          plot.tag.position = "right",
+          plot.tag = element_text(hjust = 0, size = 12, margin = margin(l = 5)))
+}
 
+c.int.p.loc <- \() {
+  temp.df <- heat.waves |>
+    filter(Ort.ID != 9999, year(Beginn) != 2026) |>
+    group_by(Ort.ID) |>
+    summarise('m.Intensität' = mean(Intensität.m),
+              'Anzahl' = n(),
+              'Dauer' = mean(Dauer)) |>
+    inner_join(data.frame('Ort.ID' = factor(SDO_IDs), 
+                          'Ortsname' = names(SDO_IDs)))
+  ggplot(temp.df, aes(Dauer, m.Intensität, size = Anzahl)) +
+    geom_point(aes(alpha = 2 / 3)) +
+    scale_size_area(max_size = 10) + 
+    coord_cartesian(xlim = c(4.25, 6)) +
+    geom_text(data = subset(temp.df, m.Intensität < 8 | m.Intensität > 9.1),
+      mapping = aes(label = Ortsname),
+      size = 4,
+      nudge_y = -1 / 3) +
+    labs(title = "kumulierte Intensität aufgespaltet",
+         subtitle = "nach Wetterstation",
+         caption = "Leipzig-Holzhausen fehlen Jahre",
+         y = "mittl. Intensität [°C]",
+         x = "Dauer [Tage]",
+         size = "Hitzewellen") +
+    guides(alpha = "none") +
+    vorschlag.theme
+}
+  
+             
+
+hw.p.season <- heat.waves |>
+  mutate('Saison' = factor(quarter(Beginn, fiscal_start = 12),
+                         levels = 1:4,
+                         labels = c("Winter", "Frühling", "Sommer", "Herbst")),
+         'Saison.Jahr' = year(Beginn) + (month(Beginn) == 12)) |>
+  filter(Ort.ID != 9999, Saison.Jahr != 2026) |>
+  count(Saison, Saison.Jahr, Ort.ID) |>
+  group_by(Saison, Saison.Jahr) |>
+  summarise('Mittel.Hw' = mean(n, na.rm = TRUE)) |>
+  mutate('l.Mittel.Hw' = LaufendesMittel(Mittel.Hw, 5)) |>
+  filter(!is.na(l.Mittel.Hw)) |>
+  ggplot(aes(Saison.Jahr, l.Mittel.Hw, colour = Saison)) +
+  geom_line(linewidth = 1.5) +
+  coord_cartesian(ylim = c(0, 4.5)) +
+  scale_colour_manual(values = c("#0077B0", "#50D050", "#FFB300", "#A02A30")) +
+  labs(title = "Anzahl Hitzewellen pro Jahreszeit",
+       subtitle = "dt. gleitendes Mittel (5 Jahre, zentriert)",
+       caption = "Mittelwert von 16 Standorten",
+       y = "Hitzewellen",
+       x = "Jahr",
+       colour = "Jahreszeit") +
+  vorschlag.theme
 
 
 #Frage 4
@@ -195,10 +282,10 @@ cor.mI.dur <- \() {
   
   ggplot(temp.df, aes(Dauer, Intensität.m)) + 
     geom_bin_2d(binwidth = c(1, 1/3)) +
-    scale_fill_gradient(low = "#E0E1FF", high = "#111166") +
+    scale_fill_gradient(low = "#FFF0B0", high = "#990000") +
     geom_smooth(method = "lm", 
                 se = FALSE, 
-                color = "red") +
+                color = "steelblue") +
     labs(title = "Assoziation Hitzewellen",
          subtitle = "Dauer und mittlere Intensität",
          fill = paste0("Anzahl (gesamt: ", n, ")"),

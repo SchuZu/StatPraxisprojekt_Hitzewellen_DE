@@ -12,7 +12,6 @@ editor: visual
 
 ```{r setup, include=FALSE}
 source("scripts/BasicSetup.R")
-source("scripts/Plots.R")
 source("scripts/FinalPlots.R")
 ```
 
@@ -24,12 +23,12 @@ source("scripts/FinalPlots.R")
 
 ## Überblick
 
--   Erhebungsart: Panelstudie
--   16 Stationen verteilt über Deutschland
--   Daten des Deutschen Wetterdienstes
--   Stündliche Werte
--   Zeitzone: UTC
--   Daten von 01.01.1951 - 01.01.2026
+- Erhebungsart: Panelstudie
+- 16 Stationen verteilt über Deutschland
+- Daten des Deutschen Wetterdienstes
+- Stündliche Werte
+- Zeitzone: UTC
+- Daten von 01.01.1951 - 01.01.2026
 
 ## Datenqualität
 
@@ -41,7 +40,7 @@ source("scripts/FinalPlots.R")
 
 ## Definitionen
 
--   Schwelle: Abhängig von Station und Tag Referenzzeitraum: 1951-1980 Schwelle: 0,9-Quantil für Höchsttemperaturen
+- Schwelle: Abhängig von Station und Tag Referenzzeitraum: 1951-1980 Schwelle: 0,9-Quantil für Höchsttemperaturen
 
 Extremtage: Höchstemperatur überschreitet die Schwelle
 
@@ -53,7 +52,7 @@ Extremtage: Höchstemperatur überschreitet die Schwelle
 xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
 ```
 
-## Definitionen 
+## Definitionen
 
 Hitzewelle: 3 Extremtage in folge
 
@@ -68,11 +67,11 @@ Beispiel: 4 Hitzewelle mit je 5 Tagen und einer mittleren Intensität von 3
 ```{r}
 #| echo: false
 
-heatwavesyearly +
+hw.p.yr +
   theme(plot.background = element_rect(colour = NA))
 ```
 
-## Durschnittliche Dauer der Hitzewellen
+## Dauer der Hitzewellen
 
 ```{r}
 #| echo: false
@@ -80,7 +79,7 @@ heatwavesyearly +
 dur.hw.abs +
   theme(plot.background = element_rect(colour = NA))
 
-f2duration +
+dur.hw.avg() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -88,8 +87,6 @@ f2duration +
 
 ```{r}
 #| echo: false
-#| message: false
-#| warning: false
 
 m.int() +
   theme(plot.background = element_rect(colour = NA))
@@ -99,10 +96,8 @@ m.int() +
 
 ```{r}
 #| echo: false
-#| message: false
-#| warning: false
 
-k.int() +
+c.int() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -111,7 +106,10 @@ k.int() +
 ```{r}
 #| echo: false
 
-xtrm.p.yr +
+cor.mI.loc() +
+  theme(plot.background = element_rect(colour = NA))
+
+c.int.p.loc() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -120,7 +118,7 @@ xtrm.p.yr +
 ```{r}
 #| echo: false
 
-xtrm.p.yr +
+hw.p.season +
   theme(plot.background = element_rect(colour = NA))
 ```
 

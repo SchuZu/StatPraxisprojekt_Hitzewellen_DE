@@ -1,22 +1,32 @@
-#falls packages noch nicht vorhanden (einmalig):
-# install.packages("readr")
-# install.packages("dplyr")
-# install.packages("lubridate")
-# install.packages("ggplot2")
-
 library(readr)
 library(dplyr)
 library(lubridate)
+library(geodata)
+library(sf)
+library(terra)
 
 #Funktion für laufendes Mittel
 #gemittelte Spalte: l.m.col; Anzahl gemittelter Zeilen: anzahl (standard: 4)
 #je größer 'anzahl', desto glatter die Kurve
 #Output: Vektor mit gleicher Länge wie Input
 LaufendesMittel <- \(l.m.col, anzahl = 4) {
-  vec <- rep(NA, length(l.m.col))
-  for (i in anzahl:length(l.m.col)) {
-    vec[[i]] <- mean(l.m.col[(i - anzahl + 1):i])
-  }  
+  l <- length(l.m.col)
+  if(anzahl < 1 || as.integer(anzahl) != anzahl) {
+    stop(paste("'anzahl'", "muss natürliche Zahl sein"))
+  }
+  if(anzahl > l) {
+    stop(paste0("nicht genug Daten: 'anzahl' = ", anzahl, " > ", l, " = Länge Inputvektor"))
+  }
+  vec <- rep(NA, times = l)
+  if (anzahl %% 2 == 1) {
+    for (i in ((anzahl + 1) / 2):(l - (anzahl - 1) / 2)) {
+      vec[[i]] <- mean(l.m.col[i+(-(anzahl - 1) / 2):((anzahl - 1) / 2)])
+    } 
+  } else {
+    for (i in (anzahl / 2):(l - anzahl / 2)) {
+      vec[[i]] <- mean(l.m.col[i+(-(anzahl - 2) / 2):(anzahl / 2)])
+    } 
+  }
   vec
 }
 
@@ -37,16 +47,15 @@ GKGamma <- \(v1, v2) {
 #import data
 raw.data <- read_csv("data/raw/data_OBS_DEU_PT1H_T2M.csv")
 
-
 SDO_IDs <- raw.data$SDO_ID |> unique() |> sort()
 #bundesdeutsches Mittel
 SDO_IDs <- c(SDO_IDs, 9999)
 
 #Namen den SDO_IDs zuordnen (sonst unbenutzt, aber für später erledigt)
-names(SDO_IDs) <- c("Berlin-Tempelhof", "Braunlage", "Bremen", "Essen-Bredeney", 
+names(SDO_IDs) <- c("Berlin-\nTempelhof", "Braunlage", "Bremen", "Essen-Bredeney", 
                     "Freiburg", "Freudenstadt", "Gardelegen",
-                    "Garmisch-Partenkirchen", "Leipzig Holzhausen", "Lindenberg",
-                    "List auf Sylt", "Regensburg", "Rostock-Warnemünde", 
+                    "Garmisch-\nPartenkirchen", "Leipzig Holzhausen", "Lindenberg",
+                    "List auf Sylt", "Regensburg", "Rostock-\nWarnemünde", 
                     "Trier-Petisberg", "Würzburg", "Mannheim", "Deutschland-Avg")
 
 #alle Zeitpunkte, für die Daten erhoben werden sollen
@@ -241,5 +250,19 @@ intensity.c <- heat.waves |>
 #kum. Intensität über den gesamten Auswertungszeitraum 
 intensity.c.gesamt <- heat.waves |>
   group_by(Ort.ID) |>
-  mutate("Ort.ID" = as.numeric(as.character(Ort.ID))) |>
   summarise('Intensität.k.gesamt' = sum(Dauer*Intensität.m))
+
+#lädt borders von Deutschland aus dem geodata-package
+germany <- gadm(country = "Germany", level = 1, path = ".")
+#ändert Obiges ins sf-format
+germany <- st_as_sf(germany)
+#GPS-Daten aus https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication
+station.gps <- data.frame("Ort.ID" = factor(SDO_IDs[-17]), "Lat" = c(52.4676, 51.7234, 53.0451, 51.4041, 48.0232, 48.4538, 52.5129, 47.483, 51.3151, 52.209, 55.011,
+                                                                     49.0425, 54.1803, 49.7479, 49.7704, 49.5063),
+                                  "Long" = c(13.402, 10.6021, 8.7981, 6.9677, 7.8343, 8.409, 11.3942, 11.0621, 12.4462,
+                                             14.118, 8.4125, 12.1019, 12.0808, 6.6583, 9.9576, 8.5584))
+
+wetterstationen.gps <- left_join(station.gps, intensity.c.gesamt, by = join_by(Ort.ID))
+
+
+wetterstationen.gps <- st_as_sf(wetterstationen.gps, coords=c('Long', 'Lat'), crs = crs(germany))
