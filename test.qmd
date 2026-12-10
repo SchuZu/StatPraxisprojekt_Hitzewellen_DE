@@ -12,37 +12,50 @@ editor: visual
 
 ```{r setup, include=FALSE}
 source("scripts/BasicSetup.R")
+source("scripts/Plots.R")
 source("scripts/FinalPlots.R")
 ```
 
 ## Agenda
 
-1.  Überblick und Definitionen
-2.  Datenanalyse
-3.  Zusammenfassung
+1.  Überblick und Datenqualität
+2.  Extremtage
+3.  Hitzewellen
+4.  Zusammenfassung
 
 ## Überblick
 
-- Erhebungsart: Panelstudie
-- 16 Stationen verteilt über Deutschland
-- Daten des Deutschen Wetterdienstes
-- Stündliche Werte
-- Zeitzone: UTC
-- Daten von 01.01.1951 - 01.01.2026
+-   Daten des Deutschen Wetterdienstes
+-   16 Stationen verteilt über Deutschland
+-   Erhebungsart: Panelstudie
+-   Stündliche Werte
+-   Zeitzone: UTC
+-   Daten von 01.01.1951 - 01.01.2026
 
 ## Datenqualität
 
 ## Stationen in Deutschland
 
 ```{r}
+#| echo: false
 
+map.stations + theme(plot.background = element_rect(colour = NA))
 ```
 
-## Definitionen
+## Definition Extremtag
 
-- Schwelle: Abhängig von Station und Tag Referenzzeitraum: 1951-1980 Schwelle: 0,9-Quantil für Höchsttemperaturen
+**Schwelle:**
 
-Extremtage: Höchstemperatur überschreitet die Schwelle
+-   Abhängig von Standort und Kalendertag
+-   Referenzzeitraum: 1951-1980
+-   Betrachtungsfenster: ±10 Tage um den Kalendertag
+-   90%-Quantil innerhalb dieses Fensters über den Referenzzeitraum
+
+**Extremtage:**
+
+$$
+\color{black}{T_{\max}(t,s) > q_{0.90}(d(t),s)}
+$$
 
 ## Extremtage in Deutschland
 
@@ -52,26 +65,26 @@ Extremtage: Höchstemperatur überschreitet die Schwelle
 xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
 ```
 
-## Definitionen
+## Definition Hitzewelle/Mittlere Intensität
 
-Hitzewelle: 3 Extremtage in folge
+**Hitzewelle:**
 
-Mittlere Intensität: Mittlere Abweichung der Temperatur während einer Hitzewelle von Temperaturen vom Refernzzeitraum
+mindestens 3 aufeinanderfolgende Extremtage
 
-Kumulierte Intensität: Summe der Produkte aus mittlerer Intensität und dauer über einen Zeitraum
+**Mittlere Intensität:**
 
-Beispiel: 4 Hitzewelle mit je 5 Tagen und einer mittleren Intensität von 3
+mittlere Abweichung der Tageshöchsttemperaturen der Tageshöchsttemperaturen vom jeweiligen Refernzmittel während einer Hitzewelle
 
 ## Hitzewellen in Deutschland
 
 ```{r}
 #| echo: false
 
-hw.p.yr +
+heatwavesyearly +
   theme(plot.background = element_rect(colour = NA))
 ```
 
-## Dauer der Hitzewellen
+## Durschnittliche Dauer der Hitzewellen
 
 ```{r}
 #| echo: false
@@ -79,7 +92,7 @@ hw.p.yr +
 dur.hw.abs +
   theme(plot.background = element_rect(colour = NA))
 
-dur.hw.avg() +
+f2duration +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -87,17 +100,40 @@ dur.hw.avg() +
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
 
 m.int() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
+## Definition Kumulierte Intensität
+
+Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitraums
+
+*Beispiel:*
+
+-   6 Hitzewellen
+
+-   Jeweils 5 Tage Dauer
+
+-   Jeweils 8 °C mittlere Intensität
+
+$$
+\color{black}{
+ 6 \cdot 5 \cdot 8
+= {240\;\text{°C}\cdot\text{Tage}}
+}
+$$
+
 ## Kumulierte Intensität der Hitzewellen
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
 
-c.int() +
+k.int() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -106,10 +142,7 @@ c.int() +
 ```{r}
 #| echo: false
 
-cor.mI.loc() +
-  theme(plot.background = element_rect(colour = NA))
-
-c.int.p.loc() +
+xtrm.p.yr +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -118,7 +151,7 @@ c.int.p.loc() +
 ```{r}
 #| echo: false
 
-hw.p.season +
+xtrm.p.yr +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -136,5 +169,9 @@ cor.mI.dur() +
 ------------------------------------------------------------------------
 
 ## Quellen
+
+-   <https://cdc.dwd.de/portal/202209231028/mapview>
+
+-   <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
 
 ------------------------------------------------------------------------

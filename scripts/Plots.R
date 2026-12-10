@@ -413,3 +413,45 @@ anz.hw.jahreszeit <- heat.waves |>
          x = "Dauer",
          y = "Mittlere Intensität") +
     vorschlag.theme
+  
+  
+  
+  
+  wetterstationen.gps$Name <- c(
+    "Berlin-Tempelhof",
+    "Braunlage",
+    "Bremen",
+    "Essen-Bredeney",
+    "Freiburg",
+    "Freudenstadt",
+    "Gardelegen",
+    "Garmisch-Partenkirchen",
+    "Leipzig-Holzhausen",
+    "Lindenberg",
+    "List auf Sylt",
+    "Regensburg",
+    "Rostock-Warnemünde",
+    "Trier-Petrisberg",
+    "Würzburg",
+    "Mannheim"
+  )
+  
+  
+  
+  map.stations <- ggplot() + 
+    geom_sf(data = germany, 
+            colour = "#777777",
+            fill = "#E9ECEF") + 
+    geom_sf(data = wetterstationen.gps,
+            colour = "#111166",
+            size = 3.0) + 
+    geom_sf_text(data = wetterstationen.gps,
+                 aes(label = Name),
+                 size = 3,
+                 nudge_y = 0.2,
+                 colour = "black") +
+    coord_sf() +
+    theme_bw() +
+    labs(title = "DWD Weather Stations",
+         x = "Longitude",
+         y = "Latitude")
