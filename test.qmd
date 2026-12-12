@@ -133,7 +133,7 @@ $$
 #| message: false
 #| warning: false
 
-k.int() +
+c.int() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
