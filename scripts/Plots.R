@@ -229,6 +229,13 @@ wetterstationen.gps <- data.frame("Ort.ID" = SDO_IDs[-17], "Lat" = c(52.4676, 51
                                   "Long" = c(13.402, 10.6021, 8.7981, 6.9677, 7.8343, 8.409, 11.3942, 11.0621, 12.4462,
                                              14.118, 8.4125, 12.1019, 12.0808, 6.6583, 9.9576, 8.5584))
 
+
+
+intensity.c.gesamt$Ort.ID <- as.numeric(
+  as.character(intensity.c.gesamt$Ort.ID)
+) 
+
+
 wetterstationen.gps <- left_join(wetterstationen.gps, intensity.c.gesamt, by = join_by(Ort.ID))
 
 

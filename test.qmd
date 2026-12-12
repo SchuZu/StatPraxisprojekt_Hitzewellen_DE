@@ -121,7 +121,7 @@ Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitra
 
 $$
 \color{black}{
- 6 \cdot 5 \cdot 8
+ 6 \cdot 5 \cdot 8\text{°C}
 = {240\;\text{°C}\cdot\text{Tage}}
 }
 $$
