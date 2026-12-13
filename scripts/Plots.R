@@ -462,3 +462,15 @@ anz.hw.jahreszeit <- heat.waves |>
     labs(title = "DWD Weather Stations",
          x = "Longitude",
          y = "Latitude")
+  
+  
+  missing.days <- day.max |>
+    filter(is.na(Celsius.max)) |> 
+    count(Ort.ID, Jahr = year(Datum)) |> 
+    ggplot(aes(Jahr, Ort.ID, fill = n)) + 
+    geom_tile() +
+    scale_fill_gradient(low = "forestgreen", high = "red") +
+    labs(title = "fehlende Tage",
+         fill = "Anzahl Tage pro Jahr") +
+    vorschlag.theme
+  
