@@ -42,7 +42,7 @@ source("scripts/FinalPlots.R")
 #| message: false
 #| warning: false
 
-missing.days + theme(plot.background = element_rect(colour = NA))
+missing.days
 ```
 
 ## Stationen in Deutschland
@@ -53,7 +53,7 @@ missing.days + theme(plot.background = element_rect(colour = NA))
 #| message: false
 #| warning: false
 
-map.stations + theme(plot.background = element_rect(colour = NA))
+map.stations
 ```
 
 ## Definition Temperaturextremtag
@@ -79,7 +79,7 @@ wobei $d(t)$ der Kalendertag (Tag im Jahr) von $t$ ist
 #| message: false
 #| warning: false
 
-xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
+xtrm.p.yr
 ```
 
 ## Definition Hitzewelle/Mittlere Intensität
@@ -96,8 +96,7 @@ xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
 #| message: false
 #| warning: false
 
-hw.p.yr +
-  theme(plot.background = element_rect(colour = NA))
+hw.p.yr
 ```
 
 ## Durchschnittliche Dauer der Hitzewellen
@@ -121,51 +120,7 @@ f2duration
 #| message: false
 #| warning: false
 
-m.int() +
-  theme(plot.background = element_rect(colour = NA))
-```
-
-## Assoziation Dauer - Mittlere Intensität
-
-```{r}
-#| label: Assoziation Dauer - m. Intensität
-#| echo: false
-#| message: false
-#| warning: false
-
-cor.mI.dur() +
-  theme(plot.background = element_rect(colour = NA))
-```
-
-## Definition Kumulierte Intensität
-
-Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitraums
-
-*Beispiel:*
-
-- 6 Hitzewellen
-
-- Jeweils 5 Tage Dauer
-
-- Jeweils 8 °C mittlere Intensität
-
-$$
-\color{black}{
- 6 \cdot 5 \cdot 8\text{°C}
-= {240\;\text{°C}\cdot\text{Tage}}
-}
-$$
-
-## Kumulierte Intensität der Hitzewellen
-
-```{r}
-#| label: Kumulierte Intensität
-#| echo: false
-#| message: false
-#| warning: false
-
-c.int() +
-  theme(plot.background = element_rect(colour = NA))
+m.int()
 ```
 
 ## Regionale Unterschiede
@@ -176,24 +131,91 @@ c.int() +
 #| message: false
 #| warning: false
 
-cor.mI.loc() +
-  theme(plot.background = element_rect(colour = NA))
+cor.mI.loc()
 ```
 
-## Saisonale Unterschiede
+## Assoziation Dauer - Mittlere Intensität
 
 ```{r}
-#| label: Hitzewellen pro Jahreszeit
+#| label: Assoziation Dauer - m. Intensität
 #| echo: false
 #| message: false
 #| warning: false
 
-hw.p.season +
-  theme(plot.background = element_rect(colour = NA))
+cor.mI.dur()
 ```
 
-```{}
+## Übersicht {background-color="#D3E2FF"}
+
+```{r}
+#| label: Kumulierte Intensität pro Ort
+#| echo: false
+#| message: false
+#| warning: false
+
+c.int.p.loc() + 
+  live.theme
 ```
+
+## Definition Kumulierte Intensität {background-color="#D3FFE2"}
+
+Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitraums
+
+*Beispiel:* List auf Sylt, 1982
+```{r}
+gt(k.int.table)
+```
+
+$$
+\begin{aligned}
+\text{kI}_{1982} &= 6 \cdot 9.88 \\
+  &+ 4 \cdot 6.95 \\
+  &+ 8 \cdot 7.58 \\
+  &= 147.72 \;\text{°C}\cdot\text{Tage}
+\end{aligned}
+$$
+
+
+
+## Kumulierte Intensität der Hitzewellen {background-color="#D3E2FF"}
+
+```{r}
+#| label: Kumulierte Intensität
+#| echo: false
+#| message: false
+#| warning: false
+
+c.int() + 
+  live.theme
+```
+
+## zeitliche Änderung der kumulierten Intensität regional {background-color="#D3E2FF"}
+
+```{r}
+#| label: zeitliche Änderung der kumulierten Intensität regional
+#| echo: false
+#| message: false
+#| warning: false
+#| dev.args: { bg: "transparent" }
+
+map.increase +
+  live.theme[[1]]
+```
+
+
+
+## Saisonale Unterschiede {background-color="#D3E2FF"}
+
+```{r}
+#| label: kumulierte Intensität pro Jahreszeit
+#| echo: false
+#| message: false
+#| warning: false
+
+k.Int.p.season +
+  live.theme
+```
+
 
 ## Zusammenfassung
 

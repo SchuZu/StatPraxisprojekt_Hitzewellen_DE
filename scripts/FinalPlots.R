@@ -2,6 +2,7 @@ library(geodata)
 library(sf)
 library(terra)
 library(ggplot2)
+library(gt)
 
 
 vorschlag.theme <- theme_bw(base_size = 12) +
@@ -37,7 +38,6 @@ vorschlag.theme <- theme_bw(base_size = 12) +
     panel.grid.major.x = element_blank(),
     panel.background = element_blank(),
     plot.background = element_rect(
-      color = "#70A9C5",
       fill = NA,
       linewidth = 3
     ),
@@ -47,6 +47,30 @@ vorschlag.theme <- theme_bw(base_size = 12) +
     legend.key.width = grid::unit(15, "pt"),
     geom.col = element_geom(fill = "steelblue"),
     geom.point = element_geom(colour = "steelblue"))
+
+live.theme <- list( 
+  theme(
+    plot.title = element_blank(),
+    plot.background = element_rect(fill = "#D3E2FF", color = NA),
+    legend.background = element_rect(fill = "#D3E2FF", color = NA),
+    panel.grid.major = element_line(
+      linetype = "dotted",
+      linewidth = .3,
+      color = "#333333"
+    )
+  ),
+  scale_color_manual(
+    values = c(
+      "dt. gleitendes Mittel\n(5 Jahre, zentriert)" = "#E55959", 
+      "dt. Mittel" = "black",
+      "einzelne Orte" = "#7090C0",
+      "Winter" = "#0077B0",
+      "Frühling" = "#50D050", 
+      "Sommer" = "#FFB300", 
+      "Herbst" = "#A02A30"
+    )
+  )
+)
 
 #Einführung
 
@@ -76,8 +100,8 @@ xtrm.p.yr <- day.max.analysis |>
   vorschlag.theme
 
 hw.p.yr <- heat.waves |>
-  filter(Ort.ID != 9999, year(Beginn) != 2026) |>
-  group_by('Jahr' = year(Beginn), Ort.ID) |>
+  filter(Ort.ID != 9999, DateCentered(Beginn, Ende) != 2026) |>
+  group_by('Jahr' = DateCentered(Beginn, Ende), Ort.ID) |>
   summarise('Hitzewellen' = n()) |>
   ungroup(Ort.ID) |>
   summarise(Hitzewellen = mean(Hitzewellen)) |>
@@ -95,8 +119,8 @@ hw.p.yr <- heat.waves |>
 
 #Frage 2
 dur.hw.abs <- heat.waves |>
-  filter(year(Beginn) != 2026, Ort.ID != 9999) |>
-  mutate('Jahr' = year(Beginn),
+  filter(DateCentered(Beginn, Ende) != 2026, Ort.ID != 9999) |>
+  mutate('Jahr' = DateCentered(Beginn, Ende),
          Dauer = factor(case_when(
            Dauer < 5 ~ "kurz (3-4 Tage)",
            Dauer < 8 ~ "mittel (5-7 Tage)",
@@ -120,8 +144,8 @@ dur.hw.avg <- \() {
 
 m.int <- \() {
   temp.df <- heat.waves |>
-    filter(year(Beginn) != 2026, Ort.ID != 9999) |>
-    group_by('Jahr' = year(Beginn), Ort.ID) |>
+    filter(DateCentered(Beginn, Ende) != 2026, Ort.ID != 9999) |>
+    group_by('Jahr' = DateCentered(Beginn, Ende), Ort.ID) |>
     summarise('int.avg' = mean(Intensität.m, na.rm = TRUE)) |>
     ungroup() |>
     mutate(int.avg = ifelse(int.avg == 0, NA, int.avg))
@@ -170,7 +194,7 @@ c.int <- \() {
     geom_line(data = mean.df,
               mapping = aes(y = l.Durchschnitt, colour = "dt. gleitendes Mittel\n(5 Jahre, zentriert)"),
               linewidth = 1.5,
-              alpha = 2 / 3) + 
+              alpha = 4 / 5) + 
     labs(title = "kumulierte Intensität pro Jahr",
          subtitle = "deutscher Mittelwert",
          caption = "Mittelwert von 16 Standorten",
@@ -187,7 +211,7 @@ c.int <- \() {
 #Frage 3
 cor.mI.loc <- \() {
   temp.df <- heat.waves |>
-    filter(Ort.ID != 9999, year(Beginn) != 2026) |>
+    filter(Ort.ID != 9999, DateCentered(Beginn, Ende) != 2026) |>
     group_by(Ort.ID) |>
     summarise('m.Intensität' = mean(Intensität.m),
               'Anzahl' = n(),
@@ -223,7 +247,7 @@ cor.mI.loc <- \() {
 
 c.int.p.loc <- \() {
   temp.df <- heat.waves |>
-    filter(Ort.ID != 9999, year(Beginn) != 2026) |>
+    filter(Ort.ID != 9999, DateCentered(Beginn, Ende) != 2026) |>
     group_by(Ort.ID) |>
     summarise('m.Intensität' = mean(Intensität.m),
               'Anzahl' = n(),
@@ -250,25 +274,26 @@ c.int.p.loc <- \() {
   
              
 
-hw.p.season <- heat.waves |>
+k.Int.p.season <- heat.waves |>
   mutate('Saison' = factor(quarter(Beginn, fiscal_start = 12),
                          levels = 1:4,
                          labels = c("Winter", "Frühling", "Sommer", "Herbst")),
-         'Saison.Jahr' = year(Beginn) + (month(Beginn) == 12)) |>
+         'Saison.Jahr' = DateCentered(Beginn, Ende) + (month(Beginn) == 12)) |>
   filter(Ort.ID != 9999, Saison.Jahr != 2026) |>
-  count(Saison, Saison.Jahr, Ort.ID) |>
-  group_by(Saison, Saison.Jahr) |>
-  summarise('Mittel.Hw' = mean(n, na.rm = TRUE)) |>
-  mutate('l.Mittel.Hw' = LaufendesMittel(Mittel.Hw, 5)) |>
-  filter(!is.na(l.Mittel.Hw)) |>
-  ggplot(aes(Saison.Jahr, l.Mittel.Hw, colour = Saison)) +
+  summarise('k.Int' = sum(Dauer * Intensität.m) / 16,
+            .by = c(Saison, Saison.Jahr)) |>
+  group_by(Saison) |>
+  arrange(Saison.Jahr) |>
+  mutate('k.Int.Mittel' = LaufendesMittel(k.Int, 5)) |>
+  filter(!is.na(k.Int.Mittel)) |>
+  ggplot(aes(Saison.Jahr, k.Int.Mittel, colour = Saison)) +
   geom_line(linewidth = 1.5) +
-  coord_cartesian(ylim = c(0, 4.5)) +
+  coord_cartesian(ylim = c(0, 200)) +
   scale_colour_manual(values = c("#0077B0", "#50D050", "#FFB300", "#A02A30")) +
-  labs(title = "Anzahl Hitzewellen pro Jahreszeit",
+  labs(title = "kumulierte Intensität pro Jahreszeit",
        subtitle = "dt. gleitendes Mittel (5 Jahre, zentriert)",
        caption = "Mittelwert von 16 Standorten",
-       y = "Hitzewellen",
+       y = "kum. Intensität",
        x = "Jahr",
        colour = "Jahreszeit") +
   vorschlag.theme
@@ -296,3 +321,10 @@ cor.mI.dur <- \() {
          y = "mittle. Intensität [°C]") +
     vorschlag.theme
 }
+
+k.int.table <- heat.waves |> 
+  filter(Ort.ID == 3032, year(Beginn) == 1982) |> 
+  select(Beginn, Ende, Dauer, Intensität.m) |>
+  mutate('mittl. Intensität' = round(Intensität.m, 2),
+         Intensität.m = NULL)
+

@@ -44,6 +44,10 @@ GKGamma <- \(v1, v2) {
   return((res[[1]] + res[[2]]) / sum(abs(res)))
 }
 
+DateCentered <- \(Beginn, Ende) {
+  year(Beginn + floor(as.integer(days(Ende-Beginn))/172800))
+}
+
 #import data
 raw.data <- read_csv("data/raw/data_OBS_DEU_PT1H_T2M.csv")
 
@@ -244,7 +248,7 @@ heat.waves <- day.max.analysis |>
 #kum. Intensität in °C*Tage
 intensity.c <- heat.waves |>
   #Mitte der Hitzewelle für Jahreszuordnung
-  group_by(Ort.ID, 'Jahr' = year(Beginn + floor(as.integer(days(Ende-Beginn))/172800))) |> 
+  group_by(Ort.ID, 'Jahr' = DateCentered(Beginn, Ende)) |> 
   summarise('Intensität.k' = sum(Dauer * Intensität.m))
 
 #kum. Intensität über den gesamten Auswertungszeitraum 

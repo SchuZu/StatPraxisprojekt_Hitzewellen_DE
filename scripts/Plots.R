@@ -38,7 +38,6 @@ vorschlag.theme <- theme_bw(base_size = 12) +
     panel.grid.major.x = element_blank(),
     panel.background = element_blank(),
     plot.background = element_rect(
-      color = "#70A9C5",
       fill = NA,
       linewidth = 3
     ),
@@ -425,20 +424,20 @@ anz.hw.jahreszeit <- heat.waves |>
   
   
   wetterstationen.gps$Name <- c(
-    "Berlin-Tempelhof",
+    "Berlin",
     "Braunlage",
     "Bremen",
-    "Essen-Bredeney",
+    "Essen",
     "Freiburg",
     "Freudenstadt",
     "Gardelegen",
     "Garmisch-Partenkirchen",
-    "Leipzig-Holzhausen",
+    "Leipzig",
     "Lindenberg",
     "List auf Sylt",
     "Regensburg",
-    "Rostock-Warnemünde",
-    "Trier-Petrisberg",
+    "Rostock",
+    "Trier",
     "Würzburg",
     "Mannheim"
   )
@@ -455,7 +454,7 @@ anz.hw.jahreszeit <- heat.waves |>
     geom_sf_text(data = wetterstationen.gps,
                  aes(label = Name),
                  size = 3,
-                 nudge_y = 0.2,
+                 nudge_y = -0.2,
                  colour = "black") +
     coord_sf() +
     theme_bw() +
@@ -511,20 +510,19 @@ anz.hw.jahreszeit <- heat.waves |>
   map.increase <- ggplot() + 
     geom_sf(data = germany, 
             colour = "#777777",
-            fill = "#E9ECEF") + 
+            fill = "#fff7bc") + 
     geom_sf(data = wetterstationen.vergleich,
             aes(colour = Prozentanstieg),
-            size = 3.0) +
-    scale_colour_gradient(
-      low = "#FFF0B0",
-      high = "#990000",
+            size = 5.0) +
+    scale_colour_gradient(low = "#7777FF", high = "#990000",
       name = "Anstieg (%)"
     ) +
     coord_sf() +
     theme_bw() +
     labs(
-    subtitle = "1981–1985 - 2021–2025",
-    x = "Longitude",
-    y = "Latitude"
+      title = "zeitliche Änderung der kumulierten Intensität regional",
+      subtitle = "Anstieg 2021–2025 ggü. 1981–1985",
+      x = "Longitude",
+      y = "Latitude"
     )
   
