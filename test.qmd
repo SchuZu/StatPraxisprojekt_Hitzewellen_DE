@@ -80,7 +80,7 @@ mittlere Abweichung der Tageshöchsttemperaturen der Tageshöchsttemperaturen vo
 ```{r}
 #| echo: false
 
-heatwavesyearly +
+hw.p.yr +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -142,7 +142,7 @@ c.int() +
 ```{r}
 #| echo: false
 
-xtrm.p.yr +
+cor.mI.loc() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -151,7 +151,7 @@ xtrm.p.yr +
 ```{r}
 #| echo: false
 
-xtrm.p.yr +
+hw.p.season +
   theme(plot.background = element_rect(colour = NA))
 ```
 
