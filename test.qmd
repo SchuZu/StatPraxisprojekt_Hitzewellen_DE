@@ -21,7 +21,9 @@ source("scripts/FinalPlots.R")
 1.  Überblick und Datenqualität
 2.  Extremtage
 3.  Hitzewellen
-4.  Zusammenfassung
+4.  Regionale und saisonale Unterschiede
+5.  Zusammenfassung
+6.  Quellen
 
 ## Überblick
 
@@ -56,20 +58,16 @@ map.stations + theme(plot.background = element_rect(colour = NA))
 
 ## Definition Temperaturextremtag
 
-**Schwelle:**
+***Schwelle:***
 
 - Für jeden Kalendertag und Standort individuell
 - Referenzzeitraum: 1951-1980
 - Betrachtungsfenster: ±10 Tage um den Kalendertag
 - Schwelle $q_{0.90}(d(t),s)$ ist das 90%-Quantil innerhalb dieses Fensters über den Referenzzeitraum
 
-**Extremtage:**
+***Extremtage:***
 
-Ein Tag $t$ ist ein (Temperatur-)Extremtag an einem Standort $s$, wenn die Tageshöchsttemperatur die lokale, saisonal schwankende Schwelle überschreitet:
-
-$$
-\color{black}{T_{\max}(t,s) > q_{0.90}(d(t),s)}
-$$
+$$ T_{\max}(t,s) > q_{0.90}(d(t),s) $$
 
 wobei $d(t)$ der Kalendertag (Tag im Jahr) von $t$ ist
 
@@ -86,9 +84,9 @@ xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
 
 ## Definition Hitzewelle/Mittlere Intensität
 
-**Hitzewelle:** Mindestens 3 aufeinanderfolgende Extremtage
+***Hitzewelle:*** Mindestens 3 aufeinanderfolgende Extremtage
 
-**Mittlere Intensität:** Mittlere Abweichung der Tageshöchsttemperaturen vom jeweiligen Referenzmittel einer Hitzewelle
+***Mittlere Intensität:*** Mittlere Abweichung der Tageshöchsttemperaturen vom jeweiligen Referenzmittel einer Hitzewelle
 
 ## Hitzewellen in Deutschland
 
@@ -124,6 +122,18 @@ f2duration
 #| warning: false
 
 m.int() +
+  theme(plot.background = element_rect(colour = NA))
+```
+
+## Assoziation Dauer - Mittlere Intensität
+
+```{r}
+#| label: Assoziation Dauer - m. Intensität
+#| echo: false
+#| message: false
+#| warning: false
+
+cor.mI.dur() +
   theme(plot.background = element_rect(colour = NA))
 ```
 
@@ -182,16 +192,7 @@ hw.p.season +
   theme(plot.background = element_rect(colour = NA))
 ```
 
-## Assoziation Dauer - Mittlere Intensität
-
-```{r}
-#| label: Assoziation Dauer - m. Intensität
-#| echo: false
-#| message: false
-#| warning: false
-
-cor.mI.dur() +
-  theme(plot.background = element_rect(colour = NA))
+```{}
 ```
 
 ## Zusammenfassung
@@ -210,8 +211,6 @@ cor.mI.dur() +
 
 - Jahreszeiten haben nur geringen Einfluss auf Anzahl der Hitzewellen
 
-- Es
-
 ------------------------------------------------------------------------
 
 ## Quellen
@@ -219,5 +218,3 @@ cor.mI.dur() +
 - <https://cdc.dwd.de/portal/202209231028/mapview>
 
 - <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
-
-------------------------------------------------------------------------
