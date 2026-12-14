@@ -474,3 +474,57 @@ anz.hw.jahreszeit <- heat.waves |>
          fill = "Anzahl Tage pro Jahr") +
     vorschlag.theme
   
+  
+  
+  
+  
+ #f3 regio unterschiede 
+  intensity.vergleich <- intensity.c |>
+    ungroup() |>
+    filter(Ort.ID != 9999) |>
+    group_by(Ort.ID) |>
+    summarise(
+     `1981-1985` = sum(Intensität.k[Jahr %in% 1981:1985],na.rm = TRUE) ,
+     `2021-2025` = sum(Intensität.k[Jahr %in% 2021:2025],na.rm = TRUE) ,
+     .groups = "drop"
+    ) |>
+    mutate(
+    `1981-1985` = if_else(
+    Ort.ID == 2928,
+    mean(`1981-1985`[Ort.ID != 2928], na.rm = TRUE),
+    `1981-1985`
+    ),
+    Prozentanstieg = (`2021-2025` / `1981-1985` - 1) * 100
+    )
+  
+  wetterstationen.vergleich <- wetterstationen.gps |>
+    mutate(Ort.ID = as.character(Ort.ID)) |>
+    left_join(
+      intensity.vergleich |>
+        mutate(Ort.ID = as.character(Ort.ID)) |>
+        select(Ort.ID, Prozentanstieg),
+      by = "Ort.ID"
+    )
+
+
+  
+  map.increase <- ggplot() + 
+    geom_sf(data = germany, 
+            colour = "#777777",
+            fill = "#E9ECEF") + 
+    geom_sf(data = wetterstationen.vergleich,
+            aes(colour = Prozentanstieg),
+            size = 3.0) +
+    scale_colour_gradient(
+      low = "#FFF0B0",
+      high = "#990000",
+      name = "Anstieg (%)"
+    ) +
+    coord_sf() +
+    theme_bw() +
+    labs(
+    subtitle = "1981–1985 - 2021–2025",
+    x = "Longitude",
+    y = "Latitude"
+    )
+  
