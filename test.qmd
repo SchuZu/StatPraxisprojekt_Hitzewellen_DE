@@ -25,80 +25,100 @@ source("scripts/FinalPlots.R")
 
 ## Überblick
 
--   Daten des Deutschen Wetterdienstes
--   16 Stationen verteilt über Deutschland
--   Erhebungsart: Panelstudie
--   Stündliche Werte
--   Zeitzone: UTC
--   Daten von 01.01.1951 - 01.01.2026
+- Daten des Deutschen Wetterdienstes
+- 16 Stationen verteilt über Deutschland
+- Erhebungsart: Panelstudie
+- Stündliche Werte
+- Zeitzone: UTC
+- Daten von 01.01.1951 - 31.12.2025
 
 ## Datenqualität
+
+```{r}
+#| label: Fehlende Tage je Wettertation
+#| echo: false
+#| message: false
+#| warning: false
+
+missing.days + theme(plot.background = element_rect(colour = NA))
+```
 
 ## Stationen in Deutschland
 
 ```{r}
+#| label: Karte der dwd-Stationen
 #| echo: false
+#| message: false
+#| warning: false
 
 map.stations + theme(plot.background = element_rect(colour = NA))
 ```
 
-## Definition Extremtag
+## Definition Temperaturextremtag
 
 **Schwelle:**
 
--   Abhängig von Standort und Kalendertag
--   Referenzzeitraum: 1951-1980
--   Betrachtungsfenster: ±10 Tage um den Kalendertag
--   90%-Quantil innerhalb dieses Fensters über den Referenzzeitraum
+- Für jeden Kalendertag und Standort individuell
+- Referenzzeitraum: 1951-1980
+- Betrachtungsfenster: ±10 Tage um den Kalendertag
+- Schwelle $q_{0.90}(d(t),s)$ ist das 90%-Quantil innerhalb dieses Fensters über den Referenzzeitraum
 
 **Extremtage:**
+
+Ein Tag $t$ ist ein (Temperatur-)Extremtag an einem Standort $s$, wenn die Tageshöchsttemperatur die lokale, saisonal schwankende Schwelle überschreitet:
 
 $$
 \color{black}{T_{\max}(t,s) > q_{0.90}(d(t),s)}
 $$
 
+wobei $d(t)$ der Kalendertag (Tag im Jahr) von $t$ ist
+
 ## Extremtage in Deutschland
 
 ```{r}
+#| label: Extremtage pro Jahr
 #| echo: false
+#| message: false
+#| warning: false
 
 xtrm.p.yr + theme(plot.background = element_rect(colour = NA))
 ```
 
 ## Definition Hitzewelle/Mittlere Intensität
 
-**Hitzewelle:**
+**Hitzewelle:** Mindestens 3 aufeinanderfolgende Extremtage
 
-mindestens 3 aufeinanderfolgende Extremtage
-
-**Mittlere Intensität:**
-
-mittlere Abweichung der Tageshöchsttemperaturen der Tageshöchsttemperaturen vom jeweiligen Refernzmittel während einer Hitzewelle
+**Mittlere Intensität:** Mittlere Abweichung der Tageshöchsttemperaturen vom jeweiligen Referenzmittel einer Hitzewelle
 
 ## Hitzewellen in Deutschland
 
 ```{r}
+#| label: Hitzewellen pro Jahr
 #| echo: false
+#| message: false
+#| warning: false
 
 hw.p.yr +
   theme(plot.background = element_rect(colour = NA))
 ```
 
-## Durschnittliche Dauer der Hitzewellen
+## Durchschnittliche Dauer der Hitzewellen
 
 ```{r}
+
+#| label: Hitzewellen-Dauer
 #| echo: false
+#| message: false
+#| warning: false
 
-dur.hw.abs +
-  theme(plot.background = element_rect(colour = NA))
-
-f2duration +
-  theme(plot.background = element_rect(colour = NA))
+dur.hw.abs
+f2duration
 ```
 
 ## Mittlere Intensität der Hitzewellen
 
 ```{r}
+#| label: Mittlere Intensität
 #| echo: false
 #| message: false
 #| warning: false
@@ -113,11 +133,11 @@ Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitra
 
 *Beispiel:*
 
--   6 Hitzewellen
+- 6 Hitzewellen
 
--   Jeweils 5 Tage Dauer
+- Jeweils 5 Tage Dauer
 
--   Jeweils 8 °C mittlere Intensität
+- Jeweils 8 °C mittlere Intensität
 
 $$
 \color{black}{
@@ -129,6 +149,7 @@ $$
 ## Kumulierte Intensität der Hitzewellen
 
 ```{r}
+#| label: Kumulierte Intensität
 #| echo: false
 #| message: false
 #| warning: false
@@ -140,7 +161,10 @@ c.int() +
 ## Regionale Unterschiede
 
 ```{r}
+#| label: Karte mittlere Intensität je Station
 #| echo: false
+#| message: false
+#| warning: false
 
 cor.mI.loc() +
   theme(plot.background = element_rect(colour = NA))
@@ -149,16 +173,22 @@ cor.mI.loc() +
 ## Saisonale Unterschiede
 
 ```{r}
+#| label: Hitzewellen pro Jahreszeit
 #| echo: false
+#| message: false
+#| warning: false
 
 hw.p.season +
   theme(plot.background = element_rect(colour = NA))
 ```
 
-## Assoziation Dauer - Mittlere Intenstität
+## Assoziation Dauer - Mittlere Intensität
 
 ```{r}
+#| label: Assoziation Dauer - m. Intensität
 #| echo: false
+#| message: false
+#| warning: false
 
 cor.mI.dur() +
   theme(plot.background = element_rect(colour = NA))
@@ -166,12 +196,28 @@ cor.mI.dur() +
 
 ## Zusammenfassung
 
+- Anzahl von Extremtagen und Hitzewellen hat zugenommen
+
+- Hitzewellen werden etwas länger
+
+- Mittlere Intensität nahezu unverändert
+
+- Starker Anstieg der kumulierten Intensität
+
+- Niedrigerer Breitengrad korreliert mit höherer mittlerer Intensität
+
+- Sylt hat deutlich niedrigere mittlere Intensität
+
+- Jahreszeiten haben nur geringen Einfluss auf Anzahl der Hitzewellen
+
+- Es
+
 ------------------------------------------------------------------------
 
 ## Quellen
 
--   <https://cdc.dwd.de/portal/202209231028/mapview>
+- <https://cdc.dwd.de/portal/202209231028/mapview>
 
--   <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
+- <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
 
 ------------------------------------------------------------------------
