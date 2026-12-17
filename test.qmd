@@ -27,12 +27,12 @@ source("scripts/FinalPlots.R")
 
 ## Überblick
 
-- Daten des Deutschen Wetterdienstes
-- 16 Stationen verteilt über Deutschland
-- Erhebungsart: Panelstudie
-- Stündliche Werte
-- Zeitzone: UTC
-- Daten von 01.01.1951 - 31.12.2025
+-   Daten des Deutschen Wetterdienstes
+-   16 Stationen verteilt über Deutschland
+-   Erhebungsart: Panelstudie
+-   Stündliche Werte
+-   Zeitzone: UTC
+-   Daten von 01.01.1951 - 31.12.2025
 
 ## Datenqualität
 
@@ -60,10 +60,10 @@ map.stations
 
 ***Schwelle:***
 
-- Für jeden Kalendertag und Standort individuell
-- Referenzzeitraum: 1951-1980
-- Betrachtungsfenster: ±10 Tage um den Kalendertag
-- Schwelle $q_{0.90}(d(t),s)$ ist das 90%-Quantil innerhalb dieses Fensters über den Referenzzeitraum
+-   Für jeden Kalendertag und Standort individuell
+-   Referenzzeitraum: 1951-1980
+-   Betrachtungsfenster: ±10 Tage um den Kalendertag
+-   Schwelle $q_{0.90}(d(t),s)$ ist das 90%-Quantil innerhalb dieses Fensters über den Referenzzeitraum
 
 ***Extremtage:***
 
@@ -108,7 +108,7 @@ $$
 $$
 :::
 
-## Hitzewellen in Deutschland
+## Anzahl der Hitzewellen 
 
 ```{r}
 #| label: Hitzewellen pro Jahr
@@ -116,7 +116,7 @@ $$
 #| message: false
 #| warning: false
 
-hw.p.yr
+hw.p.yr2 + labs(title = NULL, caption = NULL)
 ```
 
 ## Durchschnittliche Dauer der Hitzewellen
@@ -128,8 +128,7 @@ hw.p.yr
 #| message: false
 #| warning: false
 
-dur.hw.abs
-f2duration
+f2duration2 + labs(title = NULL)
 ```
 
 ## Mittlere Intensität der Hitzewellen
@@ -140,7 +139,7 @@ f2duration
 #| message: false
 #| warning: false
 
-m.int()
+m.int() + labs(title = NULL, caption = NULL, subtitle = NULL)
 ```
 
 ## Regionale Unterschiede
@@ -151,7 +150,7 @@ m.int()
 #| message: false
 #| warning: false
 
-cor.mI.loc()
+cor.mI.loc() + labs(subtitle = NULL)
 ```
 
 ## Assoziation Dauer - Mittlere Intensität
@@ -165,12 +164,12 @@ cor.mI.loc()
 cor.mI.dur()
 ```
 
-
 ## Definition Kumulierte Intensität {background-color="#D3FFE2"}
 
 Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitraums
 
 *Beispiel:* Würzburg, 1986
+
 ```{r}
 gt(k.int.table)
 ```
@@ -183,8 +182,6 @@ $$
   &= 74.3 \;\text{°C}\cdot\text{Tage}
 \end{aligned}
 $$
-
-
 
 ## Kumulierte Intensität der Hitzewellen {background-color="#DFEFFF"}
 
@@ -212,8 +209,6 @@ map.increase +
   theme(panel.background = element_rect(fill = "#DFEFFF", colour = "#DFEFFF"))
 ```
 
-
-
 ## Saisonale Unterschiede {background-color="#DFEFFF"}
 
 ```{r}
@@ -226,27 +221,26 @@ k.Int.p.season() +
   live.theme
 ```
 
-
 ## Zusammenfassung
 
-- Anzahl von Extremtagen und Hitzewellen hat zugenommen
+-   Anzahl von Extremtagen und Hitzewellen hat zugenommen
 
-- Hitzewellen werden etwas länger
+-   Hitzewellen werden etwas länger
 
-- Mittlere Intensität nahezu unverändert
+-   Mittlere Intensität nahezu unverändert
 
-- Starker Anstieg der kumulierten Intensität
+-   Starker Anstieg der kumulierten Intensität
 
-- Niedrigerer Breitengrad korreliert mit höherer mittlerer Intensität
+-   Niedrigerer Breitengrad korreliert mit höherer mittlerer Intensität
 
-- Sylt hat deutlich niedrigere mittlere Intensität
+-   Sylt hat deutlich niedrigere mittlere Intensität
 
-- Jahreszeiten haben nur geringen Einfluss auf Anzahl der Hitzewellen
+-   Jahreszeiten haben nur geringen Einfluss auf Anzahl der Hitzewellen
 
 ------------------------------------------------------------------------
 
 ## Quellen
 
-- <https://cdc.dwd.de/portal/202209231028/mapview>
+-   <https://cdc.dwd.de/portal/202209231028/mapview>
 
-- <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
+-   <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
