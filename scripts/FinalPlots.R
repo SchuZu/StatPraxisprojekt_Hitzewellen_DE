@@ -362,3 +362,79 @@ m.int.table <- tibble(
     mutate(Durchschnitt = round(Durchschnitt, 1))
 ) |>
   select(-Ort.ID)
+
+
+
+#frage 2
+hw.p.yr2 <- hw.p.yr +
+  geom_col(
+    data = heat.waves |>
+      filter(Ort.ID != 9999, DateCentered(Beginn, Ende) != 2026) |>
+      mutate(
+        Jahr = DateCentered(Beginn, Ende),
+        Dauer = factor(
+        pmin(Dauer, 7),
+        levels = 3:7,
+        labels = c("3 Tage", "4 Tage", "5 Tage", "6 Tage", "7+ Tage") )) 
+ |> group_by(Jahr) |>
+      mutate(Stationen = n_distinct(Ort.ID)) |>
+      count(Jahr, Dauer, Stationen) |>
+      ungroup(),
+    aes(Jahr, n / Stationen, fill = Dauer),
+    position = position_stack(reverse = TRUE)
+  ) +
+  scale_fill_manual(values = c("#BDD7E7", "#6BAED6","#807DBA", "#6A51A3","#3F007D"
+  )) +
+  labs(fill = "Dauer")
+
+
+
+
+temp.dur.f <- heat.waves |>
+  filter(year(Beginn) != 2026, Ort.ID != 9999) |>
+  group_by(Jahr = year(Beginn), Ort.ID) |>
+  summarise(Dauer.m = mean(Dauer)) |>
+  ungroup()
+
+mean.dur.f <- heat.waves |>
+  filter(year(Beginn) != 2026, Ort.ID == 9999) |>
+  group_by(Jahr = year(Beginn)) |>
+  summarise(Dauer.m = mean(Dauer)) |>
+  ungroup() |>
+  mutate(l.Durchschnitt = LaufendesMittel(Dauer.m, 5))
+
+f2duration2 <- ggplot(temp.dur.f, aes(Jahr)) +
+  geom_line(
+    data = temp.dur.f,
+    aes(y = Dauer.m, group = Ort.ID, colour = "einzelne Orte")
+  ) +
+  geom_line(
+    data = mean.dur.f,
+    aes(y = Dauer.m, colour = "Deutschland"),
+    linewidth = 1.5
+  ) +
+  geom_line(
+    data = mean.dur.f,
+    aes(y = l.Durchschnitt,
+        colour = "dt. gleitendes Mittel\n(5 Jahre, zentriert)"),
+    linewidth = 1.5,
+    alpha = 2 / 3
+  ) +
+  labs(
+    title = "Mittlere Dauer der Hitzewellen",
+    y = "mittl. Dauer [Tage]",
+    x = "Jahr",
+    colour = ""
+  ) +
+  scale_colour_manual(values = c(
+    "einzelne Orte" = "#BBBBBB",
+    "Deutschland" = "black",
+    "dt. gleitendes Mittel\n(5 Jahre, zentriert)" = "red"
+  )) +
+  vorschlag.theme
+
+
+#spike 1987
+#heat.waves |> filter(Ort.ID == 9999, year(Beginn) == 1987) |> select(Beginn, Ende, Dauer, Intensität.m) |> arrange(desc(Dauer))
+
+#nur 2 Hitzewellen
