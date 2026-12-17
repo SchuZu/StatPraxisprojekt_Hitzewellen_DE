@@ -188,7 +188,7 @@ for (j in seq_along(SDO_IDs)) { #pro Ort
     temp.vec <- temp.df |>
       filter(day(Datum) == day(threshold$Datum[[i]]),
              month(Datum) == month(threshold$Datum[[i]])) |> #suche Tag i
-      select(c(`Ref-1`, Ref0, `Ref+1`)) |> #Fenster für stabileren Mittelwert
+      select(Ref0) |>
       unlist() #als Vektor statt Data.Frame
     ref.mean$Durchschnitt[[i + year.length * (j - 1)]] <- mean(temp.vec,
                                                                na.rm = TRUE) #Mittelwert berechnen

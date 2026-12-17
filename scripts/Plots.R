@@ -483,17 +483,17 @@ anz.hw.jahreszeit <- heat.waves |>
     filter(Ort.ID != 9999) |>
     group_by(Ort.ID) |>
     summarise(
-     `1981-1985` = sum(Intensität.k[Jahr %in% 1981:1985],na.rm = TRUE) ,
-     `2021-2025` = sum(Intensität.k[Jahr %in% 2021:2025],na.rm = TRUE) ,
+     `1981-1985` = sum(Intensität.k[Jahr %in% 1981:1985]),
+     `2021-2025` = sum(Intensität.k[Jahr %in% 2021:2025]),
      .groups = "drop"
     ) |>
     mutate(
-    `1981-1985` = if_else(
-    Ort.ID == 2928,
-    mean(`1981-1985`[Ort.ID != 2928], na.rm = TRUE),
-    `1981-1985`
-    ),
-    Prozentanstieg = (`2021-2025` / `1981-1985` - 1) * 100
+    #`1981-1985` = if_else(
+    #Ort.ID == 2928,
+    #mean(`1981-1985`[Ort.ID != 2928], na.rm = TRUE),
+    #`1981-1985`
+    #),
+    Prozentänderung = (`2021-2025` / `1981-1985`) * 100
     )
   
   wetterstationen.vergleich <- wetterstationen.gps |>
@@ -501,7 +501,7 @@ anz.hw.jahreszeit <- heat.waves |>
     left_join(
       intensity.vergleich |>
         mutate(Ort.ID = as.character(Ort.ID)) |>
-        select(Ort.ID, Prozentanstieg),
+        select(Ort.ID, Prozentänderung),
       by = "Ort.ID"
     )
 
@@ -512,17 +512,19 @@ anz.hw.jahreszeit <- heat.waves |>
             colour = "#777777",
             fill = "#fff7bc") + 
     geom_sf(data = wetterstationen.vergleich,
-            aes(colour = Prozentanstieg),
+            aes(colour = Prozentänderung),
             size = 5.0) +
     scale_colour_gradient(low = "#7777FF", high = "#990000",
-      name = "Anstieg (%)"
+      name = "Änderung (%)"
     ) +
     coord_sf() +
-    theme_bw() +
     labs(
       title = "zeitliche Änderung der kumulierten Intensität regional",
-      subtitle = "Anstieg 2021–2025 ggü. 1981–1985",
+      subtitle = "Änderung 2021–2025 ggü. 1981–1985",
+      caption = "Leipzig-Holzhausen hat im ersten Intervall keine Daten",
       x = "Longitude",
       y = "Latitude"
-    )
+    ) +
+    vorschlag.theme +
+    theme(legend.position = "right")
   

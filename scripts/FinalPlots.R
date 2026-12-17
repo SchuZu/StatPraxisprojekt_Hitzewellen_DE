@@ -51,8 +51,8 @@ vorschlag.theme <- theme_bw(base_size = 12) +
 live.theme <- list( 
   theme(
     plot.title = element_blank(),
-    plot.background = element_rect(fill = "#D3E2FF", color = NA),
-    legend.background = element_rect(fill = "#D3E2FF", color = NA),
+    plot.background = element_rect(fill = "#DFEFFF", color = "#DFEFFF"),
+    legend.background = element_rect(fill = "#DFEFFF", color = NA),
     panel.grid.major = element_line(
       linetype = "dotted",
       linewidth = .3,
@@ -67,7 +67,8 @@ live.theme <- list(
       "Winter" = "#0077B0",
       "Frühling" = "#50D050", 
       "Sommer" = "#FFB300", 
-      "Herbst" = "#A02A30"
+      "Herbst" = "#A02A30",
+      "Mittelwert" = "black"
     )
   )
 )
@@ -218,9 +219,13 @@ cor.mI.loc <- \() {
               'Dauer' = mean(Dauer)) |>
     inner_join(station.gps) |>
     st_as_sf(coords=c('Long', 'Lat'), crs = crs(germany), remove = FALSE)
-  cor.lat.mI <- cor(temp.df$Lat, temp.df$m.Intensität, method = "spearman") |>
+  cor.lat.mI.spearman <- cor(temp.df$Lat, temp.df$m.Intensität, method = "spearman") |>
     round(3)
-  cor.long.mI <- cor(temp.df$Long, temp.df$m.Intensität, method = "spearman") |>
+  cor.long.mI.spearman <- cor(temp.df$Long, temp.df$m.Intensität, method = "spearman") |>
+    round(3)
+  cor.lat.mI.pearson <- cor(temp.df$Lat, temp.df$m.Intensität) |>
+    round(3)
+  cor.long.mI.pearson <- cor(temp.df$Long, temp.df$m.Intensität) |>
     round(3)
   ggplot() + 
     geom_sf(data = germany, 
@@ -234,15 +239,19 @@ cor.mI.loc <- \() {
          title = "mittlere Intensität regional",
          subtitle = "nach Wetterstationen",
          tag = paste0("Spearman:
-            \n  Long. - m. Int.:\n   ", cor.long.mI, 
-            "\n  Lat. - m. Int.:\n   ", cor.lat.mI),
+            \n  Long. - m. Int.:\n   ", cor.long.mI.spearman, 
+            "\n  Lat. - m. Int.:\n   ", cor.lat.mI.spearman,
+            "\n\nPearson:
+            \n  Long. - m. Int.:\n   ", cor.long.mI.pearson, 
+            "\n  Lat. - m. Int.:\n   ", cor.lat.mI.pearson),
          x = "Longitude",
          y = "Latitude") +
     scale_color_gradient(low = "#102A44", high = "#55B0F6") +
     vorschlag.theme +
     theme(plot.margin = margin(r = 50, l = 15, t = 15, b = 15),
           plot.tag.position = "right",
-          plot.tag = element_text(hjust = 0, size = 12, margin = margin(l = 5)))
+          plot.tag = element_text(hjust = 0, size = 12, margin = margin(l = 5)),
+          legend.position = "right")
 }
 
 c.int.p.loc <- \() {
@@ -274,29 +283,43 @@ c.int.p.loc <- \() {
   
              
 
-k.Int.p.season <- heat.waves |>
-  mutate('Saison' = factor(quarter(Beginn, fiscal_start = 12),
-                         levels = 1:4,
-                         labels = c("Winter", "Frühling", "Sommer", "Herbst")),
-         'Saison.Jahr' = DateCentered(Beginn, Ende) + (month(Beginn) == 12)) |>
-  filter(Ort.ID != 9999, Saison.Jahr != 2026) |>
-  summarise('k.Int' = sum(Dauer * Intensität.m) / 16,
-            .by = c(Saison, Saison.Jahr)) |>
-  group_by(Saison) |>
-  arrange(Saison.Jahr) |>
-  mutate('k.Int.Mittel' = LaufendesMittel(k.Int, 5)) |>
-  filter(!is.na(k.Int.Mittel)) |>
-  ggplot(aes(Saison.Jahr, k.Int.Mittel, colour = Saison)) +
-  geom_line(linewidth = 1.5) +
-  coord_cartesian(ylim = c(0, 200)) +
-  scale_colour_manual(values = c("#0077B0", "#50D050", "#FFB300", "#A02A30")) +
-  labs(title = "kumulierte Intensität pro Jahreszeit",
-       subtitle = "dt. gleitendes Mittel (5 Jahre, zentriert)",
-       caption = "Mittelwert von 16 Standorten",
-       y = "kum. Intensität",
-       x = "Jahr",
-       colour = "Jahreszeit") +
-  vorschlag.theme
+k.Int.p.season <- \() {
+  temp.df <- heat.waves |>
+    mutate('Saison' = factor(quarter(Beginn, fiscal_start = 12),
+                             levels = 1:4,
+                             labels = c("Winter", "Frühling", "Sommer", "Herbst")),
+           'Saison.Jahr' = DateCentered(Beginn, Ende) + (month(Beginn) == 12)) |>
+    filter(Ort.ID != 9999, Saison.Jahr != 2026) |>
+    summarise('k.Int' = sum(Dauer * Intensität.m) / 16,
+              .by = c(Saison, Saison.Jahr)) |>
+    group_by(Saison) |>
+    arrange(Saison.Jahr) |>
+    mutate('k.Int.Mittel' = LaufendesMittel(k.Int, 5)) |>
+    filter(!is.na(k.Int.Mittel))
+  temp.df.avg <- temp.df |>
+    group_by(Saison.Jahr) |>
+    summarise('k.Int' = mean(k.Int),
+              'k.Int.Mittel' = mean(k.Int.Mittel)) |>
+    mutate('Saison' = as.factor("Mittelwert"))
+  temp.df.fin <- rbind(temp.df, temp.df.avg) |>
+    arrange(Saison.Jahr) |>
+    group_by(Saison) |>
+    mutate('k.Int.rel' = k.Int / first(k.Int),
+           'k.Int.Mittel.rel' = k.Int.Mittel / first(k.Int.Mittel))
+  
+  ggplot(temp.df.fin, aes(Saison.Jahr, k.Int.Mittel.rel, colour = Saison)) +
+    geom_line(linewidth = 1.5) +
+    #coord_cartesian(ylim = c(0, 2)) +
+    scale_colour_manual(values = c("#0077B0", "#50D050", "#FFB300", "#A02A30", "black")) +
+    labs(title = "kumulierte Intensität pro Jahreszeit",
+         subtitle = "dt. gleitendes Mittel (5 Jahre, zentriert)",
+         caption = "Mittelwert von 16 Standorten",
+         y = "kum. Intensität rel. zu 1983",
+         x = "Jahr",
+         colour = "Jahreszeit") +
+    vorschlag.theme
+}
+  
 
 
 #Frage 4
@@ -319,12 +342,23 @@ cor.mI.dur <- \() {
                           "\nSpearman: ", round(cor(temp.df$Dauer, temp.df$Intensität.m, method = "spearman"), 4)),
          x = "Dauer [Tage]",
          y = "mittle. Intensität [°C]") +
-    vorschlag.theme
+    vorschlag.theme +
+    theme(legend.position = "right")
 }
 
 k.int.table <- heat.waves |> 
-  filter(Ort.ID == 3032, year(Beginn) == 1982) |> 
+  filter(Ort.ID == 5705, year(Beginn) == 1986) |> 
   select(Beginn, Ende, Dauer, Intensität.m) |>
-  mutate('mittl. Intensität' = round(Intensität.m, 2),
+  mutate('mittl. Intensität' = round(Intensität.m, 1),
          Intensität.m = NULL)
 
+m.int.table <- tibble(
+  day.max.analysis |> 
+    filter(Ort.ID == 5705, Datum %in% c("1986-06-14", "1986-06-15", "1986-06-16", "1986-06-17", "1986-06-18")) |> 
+    select(Datum, Celsius.max, Quantil),
+  ref.mean |>
+    filter(Ort.ID == 5705, Datum %in% c("1972-06-14", "1972-06-15", "1972-06-16", "1972-06-17", "1972-06-18")) |>
+    select(Durchschnitt) |>
+    mutate(Durchschnitt = round(Durchschnitt, 1))
+) |>
+  select(-Ort.ID)

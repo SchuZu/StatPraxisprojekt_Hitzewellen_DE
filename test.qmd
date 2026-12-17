@@ -1,5 +1,5 @@
 ---
-title: "Analyse der Entwicklung von Temperaturextremtagen und Hitzewellen 
+title: "Entwicklung von Temperaturextrem- tagen und Hitzewellen 
 in Deutschland"
 author: "Gero, Levin, Eric"
 date: "2026"
@@ -37,7 +37,7 @@ source("scripts/FinalPlots.R")
 ## Datenqualität
 
 ```{r}
-#| label: Fehlende Tage je Wettertation
+#| label: Fehlende Tage je Wetterstation
 #| echo: false
 #| message: false
 #| warning: false
@@ -87,6 +87,26 @@ xtrm.p.yr
 ***Hitzewelle:*** Mindestens 3 aufeinanderfolgende Extremtage
 
 ***Mittlere Intensität:*** Mittlere Abweichung der Tageshöchsttemperaturen vom jeweiligen Referenzmittel einer Hitzewelle
+
+*Beispiel:* Würzburg, 1986
+
+::: {.column width="55%"}
+```{r}
+gt(m.int.table)
+```
+:::
+
+::: {.column width="45%"}
+$$
+\small
+\begin{aligned}
+\text{kI} = \frac13&\big((28.7 - 21.9) \\
+  &+ (29.4 - 21.0) \\
+  &+ (28.5 - 22.6)\big) \\
+  &= 7.0 \;\text{°C}
+\end{aligned}
+$$
+:::
 
 ## Hitzewellen in Deutschland
 
@@ -145,39 +165,28 @@ cor.mI.loc()
 cor.mI.dur()
 ```
 
-## Übersicht {background-color="#D3E2FF"}
-
-```{r}
-#| label: Kumulierte Intensität pro Ort
-#| echo: false
-#| message: false
-#| warning: false
-
-c.int.p.loc() + 
-  live.theme
-```
 
 ## Definition Kumulierte Intensität {background-color="#D3FFE2"}
 
 Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitraums
 
-*Beispiel:* List auf Sylt, 1982
+*Beispiel:* Würzburg, 1986
 ```{r}
 gt(k.int.table)
 ```
 
 $$
 \begin{aligned}
-\text{kI}_{1982} &= 6 \cdot 9.88 \\
-  &+ 4 \cdot 6.95 \\
-  &+ 8 \cdot 7.58 \\
-  &= 147.72 \;\text{°C}\cdot\text{Tage}
+\text{kI}_{1986} &= 3 \cdot 7.0 \\
+  &+ 3 \cdot 6.1 \\
+  &+ 5 \cdot 7.0 \\
+  &= 74.3 \;\text{°C}\cdot\text{Tage}
 \end{aligned}
 $$
 
 
 
-## Kumulierte Intensität der Hitzewellen {background-color="#D3E2FF"}
+## Kumulierte Intensität der Hitzewellen {background-color="#DFEFFF"}
 
 ```{r}
 #| label: Kumulierte Intensität
@@ -189,22 +198,23 @@ c.int() +
   live.theme
 ```
 
-## zeitliche Änderung der kumulierten Intensität regional {background-color="#D3E2FF"}
+## zeitliche Änderung der kumulierten Intensität regional {background-color="#DFEFFF"}
 
 ```{r}
 #| label: zeitliche Änderung der kumulierten Intensität regional
 #| echo: false
 #| message: false
 #| warning: false
-#| dev.args: { bg: "transparent" }
+#| dev.args: !expr list(bg = "#DDEEFF")
 
 map.increase +
-  live.theme[[1]]
+  live.theme[[1]] +
+  theme(panel.background = element_rect(fill = "#DFEFFF", colour = "#DFEFFF"))
 ```
 
 
 
-## Saisonale Unterschiede {background-color="#D3E2FF"}
+## Saisonale Unterschiede {background-color="#DFEFFF"}
 
 ```{r}
 #| label: kumulierte Intensität pro Jahreszeit
@@ -212,7 +222,7 @@ map.increase +
 #| message: false
 #| warning: false
 
-k.Int.p.season +
+k.Int.p.season() +
   live.theme
 ```
 
