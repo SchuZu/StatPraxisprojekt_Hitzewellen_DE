@@ -95,7 +95,7 @@ xtrm.p.yr <- day.max.analysis |>
   ) +
   geom_line(data = data.frame(Extremtage = rep(36, times = 47),
                               Jahr = 1980:2026), 
-            mapping = aes(Jahr, Extremtage, colour = "RZR"), 
+            mapping = aes(Jahr, Extremtage, colour = "Referenzzeitraum"), 
             linewidth = 1.5) +
   scale_color_manual(values = c("RZR" = "red")) +
   vorschlag.theme
@@ -229,7 +229,7 @@ cor.mI.loc <- \() {
     round(3)
   ggplot() + 
     geom_sf(data = germany, 
-            colour = "grey10",
+            colour = "#777777",
             fill = "#fff7bc") + 
     geom_sf(data = temp.df,
             aes(col = m.Intensität),

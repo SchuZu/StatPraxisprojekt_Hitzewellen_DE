@@ -56,11 +56,11 @@ SDO_IDs <- raw.data$SDO_ID |> unique() |> sort()
 SDO_IDs <- c(SDO_IDs, 9999)
 
 #Namen den SDO_IDs zuordnen (sonst unbenutzt, aber für später erledigt)
-names(SDO_IDs) <- c("Berlin-\nTempelhof", "Braunlage", "Bremen", "Essen-Bredeney", 
+names(SDO_IDs) <- c("Berlin", "Braunlage", "Bremen", "Essen", 
                     "Freiburg", "Freudenstadt", "Gardelegen",
-                    "Garmisch-\nPartenkirchen", "Leipzig Holzhausen", "Lindenberg",
-                    "List auf Sylt", "Regensburg", "Rostock-\nWarnemünde", 
-                    "Trier-Petisberg", "Würzburg", "Mannheim", "Deutschland-Avg")
+                    "Garmisch-Partenkirchen", "Leipzig", "Lindenberg",
+                    "List auf Sylt", "Regensburg", "Rostock", 
+                    "Trier", "Würzburg", "Mannheim", "Deutschland-Avg")
 
 #alle Zeitpunkte, für die Daten erhoben werden sollen
 times.all <- seq(ymd_hms("1951-01-01 00:00:00"), ymd_hms("2026-01-01 23:00:00"),

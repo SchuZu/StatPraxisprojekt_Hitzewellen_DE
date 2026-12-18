@@ -37,24 +37,20 @@ source("scripts/FinalPlots.R")
 ## Datenqualität
 
 ```{r}
-#| label: Fehlende Tage je Wetterstation
+#| label: Fehlende Tage je Wettertation
 #| echo: false
 #| message: false
 #| warning: false
+#| fig-width: 10
+#| fig-height: 5
 
-missing.days
+
+library(patchwork)
+
+map.stations + missing.days.plot + plot_layout(widths = c(1, 1)) + 
+  live.theme[[1]]
 ```
 
-## Stationen in Deutschland
-
-```{r}
-#| label: Karte der dwd-Stationen
-#| echo: false
-#| message: false
-#| warning: false
-
-map.stations
-```
 
 ## Definition Temperaturextremtag
 
@@ -79,7 +75,8 @@ wobei $d(t)$ der Kalendertag (Tag im Jahr) von $t$ ist
 #| message: false
 #| warning: false
 
-xtrm.p.yr
+xtrm.p.yr + 
+  live.theme[[1]]
 ```
 
 ## Definition Hitzewelle/Mittlere Intensität

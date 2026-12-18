@@ -54,8 +54,7 @@ xtrm.p.yr <- day.max.analysis |>
   ggplot(aes(Jahr, Extremtage)) +
   geom_line() + #geom_smooth?
   labs(
-    title = "Extremtage pro Jahr",
-    subtitle = "deutscher Durchschnitt",
+    title = element_blank(),
     caption = "Schnitt aus 16 deutschen Standorten"
   )
 
@@ -443,13 +442,13 @@ anz.hw.jahreszeit <- heat.waves |>
   )
   
   
-  
+  #Karte der evaluierten DWD-Stationen
   map.stations <- ggplot() + 
     geom_sf(data = germany, 
             colour = "#777777",
-            fill = "#E9ECEF") + 
+            fill = "#fff7bc") + 
     geom_sf(data = wetterstationen.gps,
-            colour = "#111166",
+            colour = "grey10",
             size = 3.0) + 
     geom_sf_text(data = wetterstationen.gps,
                  aes(label = Name),
@@ -458,23 +457,29 @@ anz.hw.jahreszeit <- heat.waves |>
                  colour = "black") +
     coord_sf() +
     theme_bw() +
-    labs(title = "DWD Weather Stations",
+    labs(title = "Ausgewertete DWD-Stationen",
          x = "Longitude",
-         y = "Latitude")
+         y = "Latitude") 
   
-  
-  missing.days <- day.max |>
+  #Zeitreihe der fehlenden Tage je Ort
+  missing.days.df <- day.max |>
     filter(is.na(Celsius.max)) |> 
-    count(Ort.ID, Jahr = year(Datum)) |> 
-    ggplot(aes(Jahr, Ort.ID, fill = n)) + 
+    count(Ort.ID, Jahr = year(Datum)) 
+    
+  temp.SDO_IDs <- data.frame(
+    Ort.Name = names(SDO_IDs), Ort.ID = factor(SDO_IDs))
+  
+  missing.days.plot <- missing.days.df |>
+    left_join(temp.SDO_IDs) |>
+    ggplot(aes(Jahr, Ort.Name, fill = n)) + 
     geom_tile() +
-    scale_fill_gradient(low = "forestgreen", high = "red") +
-    labs(title = "fehlende Tage",
-         fill = "Anzahl Tage pro Jahr") +
+    scale_fill_gradient2(
+      low = "white", mid = "#BBBBBB", high = "#b2182b", 
+      midpoint = 15, na.value = "black", name = "Fehlende Tage pro Jahr") +
+    labs(title = element_blank(), x = "Jahr", y = element_blank()) +
     vorschlag.theme
   
-  
-  
+  rm(temp.SDO_IDs)
   
   
  #f3 regio unterschiede 
