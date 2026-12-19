@@ -1,5 +1,0 @@
----
-title: "Slides"
-output: html_document
----
-

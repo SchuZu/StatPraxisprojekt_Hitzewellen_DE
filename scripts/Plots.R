@@ -47,76 +47,76 @@ vorschlag.theme <- theme_bw(base_size = 12) +
   )
 
 #Extremtage pro Jahr, deutscher Durchschnitt
-xtrm.p.yr <- day.max.analysis |> 
-  filter(Ort.ID == 9999, year(Datum) != 2026) |>
-  group_by('Jahr' = year(Datum)) |> 
-  summarise('Extremtage' = sum(Extrem)) |>
-  ggplot(aes(Jahr, Extremtage)) +
-  geom_line() + #geom_smooth?
-  labs(
-    title = element_blank(),
-    caption = "Schnitt aus 16 deutschen Standorten"
-  )
+#xtrm.p.yr <- day.max.analysis |> 
+#  filter(Ort.ID == 9999, year(Datum) != 2026) |>
+#  group_by('Jahr' = year(Datum)) |> 
+#  summarise('Extremtage' = sum(Extrem)) |>
+#  ggplot(aes(Jahr, Extremtage)) +
+#  geom_line() + #geom_smooth?
+#  labs(
+#    title = element_blank(),
+#    caption = "Schnitt aus 16 deutschen Standorten"
+# )
 
 #Extremtage pro Jahr Balken, deutscher Durchschnitt
-day.max.analysis |>
-  filter(Ort.ID == 9999, year(Datum) != 2026) |>
-  group_by('Jahr' = year(Datum)) |>
-  summarise('Extremtage' = sum(Extrem, na.rm = TRUE)) |>
-  ggplot(aes(Jahr, Extremtage)) + geom_col()
+#day.max.analysis |>
+#  filter(Ort.ID == 9999, year(Datum) != 2026) |>
+#  group_by('Jahr' = year(Datum)) |>
+#  summarise('Extremtage' = sum(Extrem, na.rm = TRUE)) |>
+#  ggplot(aes(Jahr, Extremtage)) + geom_col()
 
 #Extremtage pro Jahrzehnt, deutscher Durchschnitt
-day.max.analysis |>
-  filter(Ort.ID == 9999, year(Datum) != 2026) |>
-  group_by('Jahr' = year(Datum)) |>
-  summarise('Extremtage' = sum(Extrem, na.rm = TRUE)) |>
-  ggplot(aes(as.factor((Jahr %/% 10) * 10), Extremtage)) + labs(x = "Jahrzehnt") +
-  geom_boxplot()
+#day.max.analysis |>
+#  filter(Ort.ID == 9999, year(Datum) != 2026) |>
+#  group_by('Jahr' = year(Datum)) |>
+#  summarise('Extremtage' = sum(Extrem, na.rm = TRUE)) |>
+#  ggplot(aes(as.factor((Jahr %/% 10) * 10), Extremtage)) + labs(x = "Jahrzehnt") +
+#  geom_boxplot()
 
 #Hitzewellen pro Jahr, deutscher Durchschnitt
-heatwavesyearly <- heat.waves |>
-  filter(Ort.ID == 9999, year(Beginn) != 2026) |>
-  group_by('Jahr' = year(Beginn)) |>
-  summarise('Hitzewellen' = n()) |>
-  ggplot(aes(Jahr, Hitzewellen)) + geom_line()
+#heatwavesyearly <- heat.waves |>
+#  filter(Ort.ID == 9999, year(Beginn) != 2026) |>
+#  group_by('Jahr' = year(Beginn)) |>
+#  summarise('Hitzewellen' = n()) |>
+#  ggplot(aes(Jahr, Hitzewellen)) + geom_line()
 
 #Hitzewellen pro Jahr Balken, deutscher Durchschnitt
-heat.waves |>
-  filter(Ort.ID == 9999, year(Beginn) != 2026) |>
-  group_by('Jahr' = year(Beginn)) |>
-  summarise('Hitzewellen' = n()) |>
-  ggplot(aes(Jahr, Hitzewellen)) + geom_col()
+#heat.waves |>
+#  filter(Ort.ID == 9999, year(Beginn) != 2026) |>
+#  group_by('Jahr' = year(Beginn)) |>
+#  summarise('Hitzewellen' = n()) |>
+#  ggplot(aes(Jahr, Hitzewellen)) + geom_col()
 
 
 #Hitzewellen pro Jahrzehnt Boxplot, deutscher Durchschnitt
-day.max.analysis |>
-  filter(Ort.ID == 9999, year(Datum) != 2026) |>
-  group_by('Jahr' = year(Datum)) |>
-  summarise('Hitzewellen' = sum(Beginn.Hw, na.rm = TRUE)) |>
-  ggplot(aes(as.factor((Jahr %/% 10) * 10), Hitzewellen)) + labs(x = "Jahrzehnt") +
-  geom_boxplot()
+#day.max.analysis |>
+#  filter(Ort.ID == 9999, year(Datum) != 2026) |>
+#  group_by('Jahr' = year(Datum)) |>
+#  summarise('Hitzewellen' = sum(Beginn.Hw, na.rm = TRUE)) |>
+#  ggplot(aes(as.factor((Jahr %/% 10) * 10), Hitzewellen)) + labs(x = "Jahrzehnt") +
+#  geom_boxplot()
 
 #Dauer vs. Intensität von Hitzewellen, deutscher Mittelwert
-heat.waves |>
-  filter(Ort.ID == 9999) |>
-  ggplot(aes(Dauer, Intensität.m)) + 
-  geom_bin_2d(binwidth = c(1, 1/3)) +
-  scale_fill_gradient(low = "#9999BB", high = "#111166") +
-  geom_smooth(method = "loess", #ich messe dieser Linie wenig Aussagekraft bei
-              se = FALSE, 
-              color = "red")
+#heat.waves |>
+#  filter(Ort.ID == 9999) |>
+#  ggplot(aes(Dauer, Intensität.m)) + 
+#  geom_bin_2d(binwidth = c(1, 1/3)) +
+#  scale_fill_gradient(low = "#9999BB", high = "#111166") +
+#  geom_smooth(method = "loess", #ich messe dieser Linie wenig Aussagekraft bei
+#              se = FALSE, 
+#              color = "red")
 
 #mittlere Intensität von Hitzewellen pro Jahr, deutscher Durchschnitt
-heat.waves |>
-  filter(Ort.ID == 9999, year(Beginn) != 2026) |>
-  group_by('Jahr' = year(Beginn)) |>
-  summarise('m.Intensität' = sum(Intensität.m)) |>
-  ggplot(aes(Jahr, m.Intensität)) + geom_line()
+#heat.waves |>
+#  filter(Ort.ID == 9999, year(Beginn) != 2026) |>
+#  group_by('Jahr' = year(Beginn)) |>
+#  summarise('m.Intensität' = sum(Intensität.m)) |>
+#  ggplot(aes(Jahr, m.Intensität)) + geom_line()
 
 #kumulierte Intensität von Hitzewellen pro Jahr, deutscher Durchschnitt
-intensity.c |>
-  filter(Ort.ID == 9999) |>
-  ggplot(aes(Jahr, Intensität.k)) + geom_line()
+#intensity.c |>
+#  filter(Ort.ID == 9999) |>
+#  ggplot(aes(Jahr, Intensität.k)) + geom_line()
 
 #Dauer vs. Intensität von Hitzewellen, nur die stationen
 temp.df <- heat.waves |>
@@ -319,7 +319,7 @@ hw.p.yr <- ggplot(temp.df, aes(Jahr)) +
 rm(temp.df)
 
 #Dauer der Hitzewellen
-dur.hw.abs <- heat.waves |>
+dur.hw.rel <- heat.waves |>
   filter(year(Beginn) != 2026, Ort.ID != 9999) |>
   mutate('Jahr' = year(Beginn),
          Dauer = factor(case_when(
@@ -533,3 +533,29 @@ anz.hw.jahreszeit <- heat.waves |>
     vorschlag.theme +
     theme(legend.position = "right")
   
+  c.int.p.loc <- \() {
+    temp.df <- heat.waves |>
+      filter(DateCentered(Beginn, Ende) != 2026) |>
+      group_by(Ort.ID) |>
+      summarise('m.Intensität' = mean(Intensität.m),
+                'Anzahl' = n(),
+                'Dauer' = mean(Dauer)) |>
+      inner_join(data.frame('Ort.ID' = factor(SDO_IDs), 
+                            'Ortsname' = names(SDO_IDs)))
+    ggplot(temp.df, aes(Dauer, m.Intensität, size = Anzahl)) +
+      geom_point(aes(alpha = 2 / 3)) +
+      scale_size_area(max_size = 10) + 
+      coord_cartesian(xlim = c(4.25, 6)) +
+      geom_text(data = subset(temp.df, m.Intensität < 8 | m.Intensität > 9.1),
+                mapping = aes(label = Ortsname),
+                size = 4,
+                nudge_y = -1 / 3) +
+      labs(title = "kumulierte Intensität aufgespaltet",
+           subtitle = "nach Wetterstation",
+           caption = "Leipzig-Holzhausen fehlen Jahre",
+           y = "mittl. Intensität [°C]",
+           x = "Dauer [Tage]",
+           size = "Hitzewellen") +
+      guides(alpha = "none") +
+      vorschlag.theme
+  }

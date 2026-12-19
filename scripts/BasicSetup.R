@@ -44,6 +44,8 @@ GKGamma <- \(v1, v2) {
   return((res[[1]] + res[[2]]) / sum(abs(res)))
 }
 
+#Zuordnung von Hitzewellen die sich über zwei Jahre erstrecken (z.B. 29.12-03.01)
+#nutzt das mittlere Datum bzw. Tag davor, falls gerade Anzahl an Tagen
 DateCentered <- \(Beginn, Ende) {
   year(Beginn + floor(as.integer(days(Ende-Beginn))/172800))
 }
@@ -52,15 +54,13 @@ DateCentered <- \(Beginn, Ende) {
 raw.data <- read_csv("data/raw/data_OBS_DEU_PT1H_T2M.csv")
 
 SDO_IDs <- raw.data$SDO_ID |> unique() |> sort()
-#bundesdeutsches Mittel
-SDO_IDs <- c(SDO_IDs, 9999)
 
 #Namen den SDO_IDs zuordnen (sonst unbenutzt, aber für später erledigt)
 names(SDO_IDs) <- c("Berlin", "Braunlage", "Bremen", "Essen", 
                     "Freiburg", "Freudenstadt", "Gardelegen",
                     "Garmisch-Partenkirchen", "Leipzig", "Lindenberg",
                     "List auf Sylt", "Regensburg", "Rostock", 
-                    "Trier", "Würzburg", "Mannheim", "Deutschland-Avg")
+                    "Trier", "Würzburg", "Mannheim")
 
 #alle Zeitpunkte, für die Daten erhoben werden sollen
 times.all <- seq(ymd_hms("1951-01-01 00:00:00"), ymd_hms("2026-01-01 23:00:00"),
@@ -72,8 +72,7 @@ improved.data <- left_join(data.frame('Ort.ID' = rep(SDO_IDs, each = length(time
                            raw.data |> select(SDO_ID, Zeitstempel, Wert), 
                            by = join_by(Ort.ID == SDO_ID, Zeit == Zeitstempel)) |>
   mutate(Ort.ID = as.factor(Ort.ID)) |>
-  rename('Celsius' = Wert) |>
-  filter(Ort.ID != 9999)
+  rename('Celsius' = Wert)
 
 #Tageshöchstwerte(THW)
 missing.max <- 24
@@ -82,15 +81,6 @@ day.max <- improved.data |>
   summarise('n.fehlend' = sum(is.na(Celsius)),
             'Celsius.max' = ifelse(sum(is.na(Celsius)) >= missing.max, NA, max(Celsius, na.rm = TRUE))) |>
   ungroup()
-
-#Deutsche Mittelwerte
-ger.mean <- day.max |>
-  group_by(Datum) |>
-  summarise('Ort.ID' = as.factor(9999),
-            'Celsius.max' = round(mean(Celsius.max, na.rm = TRUE), 1), #Mittelwerte der THW
-            'n.fehlend' = sum(is.na(Celsius.max))) #|> #hier Anzahl der fehlenden Stationen
-  #select(c("Ort.ID", "Datum", "n.fehlend", "Celsius.max"))
-day.max <- bind_rows(day.max, ger.mean)
 
 #Möglichkeit, Schaltjahre zu verbannen
 leap.year <- TRUE
@@ -249,7 +239,7 @@ heat.waves <- day.max.analysis |>
 intensity.c <- heat.waves |>
   #Mitte der Hitzewelle für Jahreszuordnung
   group_by(Ort.ID, 'Jahr' = DateCentered(Beginn, Ende)) |> 
-  summarise('Intensität.k' = sum(Dauer * Intensität.m))
+  summarise('Intensität.k' = sum(Dauer * Intensität.m), .groups = "drop")
 
 #kum. Intensität über den gesamten Auswertungszeitraum 
 intensity.c.gesamt <- heat.waves |>
@@ -267,6 +257,5 @@ station.gps <- data.frame("Ort.ID" = factor(SDO_IDs[-17]), "Lat" = c(52.4676, 51
                                              14.118, 8.4125, 12.1019, 12.0808, 6.6583, 9.9576, 8.5584))
 
 wetterstationen.gps <- left_join(station.gps, intensity.c.gesamt, by = join_by(Ort.ID))
-
-
 wetterstationen.gps <- st_as_sf(wetterstationen.gps, coords=c('Long', 'Lat'), crs = crs(germany))
+wetterstationen.gps$Name <- names(SDO_IDs)

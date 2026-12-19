@@ -12,7 +12,6 @@ editor: visual
 
 ```{r setup, include=FALSE}
 source("scripts/BasicSetup.R")
-source("scripts/Plots.R")
 source("scripts/FinalPlots.R")
 ```
 
@@ -46,10 +45,7 @@ source("scripts/FinalPlots.R")
 #| fig-width: 10
 #| fig-height: 5
 
-
-library(patchwork)
-
-map.stations + missing.days.plot + plot_layout(widths = c(1, 1)) + 
+stations.missing + 
   live.theme[[1]]
 ```
 
@@ -107,6 +103,7 @@ $$
 :::
 
 ## Anzahl der Hitzewellen
+<p class="subtitle">deutsches Mittel</p>
 
 ```{r}
 #| label: Hitzewellen pro Jahr
@@ -114,19 +111,18 @@ $$
 #| message: false
 #| warning: false
 
-hw.p.yr2 + labs(title = NULL, caption = NULL)
+hw.p.yr.abs + live.theme
 ```
 
 ## Durchschnittliche Dauer der Hitzewellen
 
 ```{r}
-
 #| label: Hitzewellen-Dauer
 #| echo: false
 #| message: false
 #| warning: false
 
-f2duration2 + labs(title = NULL)
+dur.hw.avg() + live.theme
 ```
 
 ## Mittlere Intensität der Hitzewellen
@@ -137,10 +133,11 @@ f2duration2 + labs(title = NULL)
 #| message: false
 #| warning: false
 
-m.int() + labs(title = NULL, caption = NULL, subtitle = NULL)
+m.int.avg() + live.theme
 ```
 
 ## Regionale Unterschiede
+<p class="subtitle">Mittlere Intensität</p>
 
 ```{r}
 #| label: Karte mittlere Intensität je Station
@@ -148,21 +145,22 @@ m.int() + labs(title = NULL, caption = NULL, subtitle = NULL)
 #| message: false
 #| warning: false
 
-cor.mI.loc() + labs(subtitle = NULL)
+cor.mI.loc(TRUE)
 ```
 
-## Assoziation Dauer - Mittlere Intensität
 
+## Assoziation Hitzewellen
+<p class="subtitle">Dauer und mittlere Intensität</p>
 ```{r}
-#| label: Assoziation Dauer - m. Intensität
+#| label: Korrelation mittlere Intensität - Dauer
 #| echo: false
 #| message: false
 #| warning: false
 
-cor.mI.dur()
+cor.mI.dur(TRUE)
 ```
 
-## Definition Kumulierte Intensität {background-color="#D3FFE2"}
+## Definition Kumulierte Intensität
 
 Summe aus der mittleren Intensität × Dauer über alle Hitzewellen eines Zeitraums
 
@@ -181,7 +179,20 @@ $$
 \end{aligned}
 $$
 
-## Kumulierte Intensität der Hitzewellen {background-color="#DFEFFF"}
+## zeitliche Änderung der kumulierten Intensität regional
+<p class="subtitle">Zunahme 2021-2025 ggü. 1981-1985</p>
+
+
+```{r}
+#| label: zeitliche Änderung der kumulierten Intensität regional
+#| echo: false
+#| message: false
+#| warning: false
+
+change.c.int() + live.theme
+```
+
+## Kumulierte Intensität der Hitzewellen
 
 ```{r}
 #| label: Kumulierte Intensität
@@ -189,25 +200,12 @@ $$
 #| message: false
 #| warning: false
 
-c.int() + 
-  live.theme
+c.int.avg() + live.theme
 ```
 
-## zeitliche Änderung der kumulierten Intensität regional {background-color="#DFEFFF"}
 
-```{r}
-#| label: zeitliche Änderung der kumulierten Intensität regional
-#| echo: false
-#| message: false
-#| warning: false
-#| dev.args: !expr list(bg = "#DDEEFF")
-
-map.increase +
-  live.theme[[1]] +
-  theme(panel.background = element_rect(fill = "#DFEFFF", colour = "#DFEFFF"))
-```
-
-## Saisonale Unterschiede {background-color="#DFEFFF"}
+## Saisonale Unterschiede
+<p class="subtitle">Deutsches gleitendes Mittel (5-Jahre, zentriert)</p>
 
 ```{r}
 #| label: kumulierte Intensität pro Jahreszeit
@@ -215,8 +213,7 @@ map.increase +
 #| message: false
 #| warning: false
 
-k.Int.p.season() +
-  live.theme
+k.Int.p.season() + live.theme
 ```
 
 ## Zusammenfassung
@@ -240,3 +237,16 @@ k.Int.p.season() +
 - <https://cdc.dwd.de/portal/202209231028/mapview>
 
 - <https://www.dwd.de/DE/leistungen/klimadatendeutschland/statliste/statlex_html.html?view=nasPublication&nn=540998>
+
+## Anhang I:
+
+```{r}
+dur.hw.rel
+```
+
+## Anhang II:
+
+```{r}
+cor.mI.dur.loc()
+```
+
