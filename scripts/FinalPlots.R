@@ -51,8 +51,7 @@ vorschlag.theme <- theme_bw(base_size = 12) +
 live.theme <- list( 
   theme(
     plot.title = element_blank(),
-    plot.background = element_rect(fill = "#DFEFFF", color = "#DFEFFF"),
-    legend.background = element_rect(fill = "#DFEFFF", color = NA),
+    plot.subtitle = element_blank(),
     panel.grid.major = element_line(
       linetype = "dotted",
       linewidth = .3,
@@ -73,12 +72,64 @@ live.theme <- list(
   )
 )
 
-#Einführung
+# Einführung
+# Karte der evaluierten DWD-Stationen
+map.stations <- ggplot() + 
+  geom_sf(data = germany, 
+          colour = "#777777",
+          fill = "#fff7bc") + 
+  geom_sf(data = wetterstationen.gps,
+          colour = "grey10",
+          size = 3.0) + 
+  geom_sf_text(data = wetterstationen.gps,
+               aes(label = Name),
+               size = 3,
+               nudge_y = -0.2,
+               colour = "black") +
+  coord_sf() +
+  theme_bw() +
+  labs(title = "Ausgewertete DWD-Stationen",
+       x = "Longitude",
+       y = "Latitude") 
+
+# Datenqualität
+# df mit allen Stationen und Orten, wie viele Tage fehlend pro Jahr
+missing.days.df <- day.max |>
+  filter(Ort.ID != 9999) |>
+  count(Ort.ID, Jahr = year(Datum), "fehlend" = is.na(Celsius.max))
+
+# Ort.ID und Name für spätere Zuordnung
+temp.SDO_IDs <- data.frame(
+  Ort.ID = factor(SDO_IDs[-17]), 
+  Ort.Name = names(SDO_IDs[-17]))
+
+# TODO
+# Da Ort.ID in missing.days.df ein factor ist, 
+# muss er das für den späteren ljoin hier auch sein
+# für Ordnung nach Breitengrad wetterstationen.gps
+# df nachträglich als factor auch kompliziert oder ich zu müde :p
+# temp.SDO_IDs <- data.frame(
+#   Ort.ID = as.numeric(SDO_IDs[-17]), 
+#   Ort.Name = as.character(names(SDO_IDs[-17]))) |>
+#   left_join(wetterstationen.gps, join_by(Ort.ID == Ort.ID))
+  
+
+# Zeitreihe der fehlenden Tage je Ort
+missing.days.plot <- missing.days.df |>
+  left_join(temp.SDO_IDs) |>
+  mutate(fill_n = if_else(fehlend, n, NA_real_)) |>
+  ggplot(aes(Jahr, Ort.Name, fill = fill_n)) + 
+  geom_tile() +
+  scale_fill_gradient2(
+    low = "white", mid = "#BBBBBB", high = "purple", 
+    midpoint = 15, na.value = "transparent", name = "Fehlende Tage pro Jahr") +
+  labs(title = element_blank(), x = "Jahr", y = element_blank()) +
+  # Trennlinie Referenzzeitraum - Auswertungszeitraum
+  geom_vline(xintercept = 1981, linetype = "dotted", linewidth = 0.75) +
+  vorschlag.theme
 
 
-
-
-#Frage 1:
+# Frage 1 - Extremtage:
 xtrm.p.yr <- day.max.analysis |> 
   filter(Ort.ID != 9999, year(Datum) != 2026) |>
   group_by('Jahr' = year(Datum), Ort.ID) |> 
@@ -97,9 +148,11 @@ xtrm.p.yr <- day.max.analysis |>
                               Jahr = 1980:2026), 
             mapping = aes(Jahr, Extremtage, colour = "Referenzzeitraum"), 
             linewidth = 1.5) +
-  scale_color_manual(values = c("RZR" = "red")) +
+  scale_color_manual(values = c("Referenzzeitraum" = "red")) +
   vorschlag.theme
 
+
+# Hitzewellen
 hw.p.yr <- heat.waves |>
   filter(Ort.ID != 9999, DateCentered(Beginn, Ende) != 2026) |>
   group_by('Jahr' = DateCentered(Beginn, Ende), Ort.ID) |>
@@ -118,7 +171,7 @@ hw.p.yr <- heat.waves |>
 
 
 
-#Frage 2
+# Frage 2 - Dauer Hitzewellen
 dur.hw.abs <- heat.waves |>
   filter(DateCentered(Beginn, Ende) != 2026, Ort.ID != 9999) |>
   mutate('Jahr' = DateCentered(Beginn, Ende),
@@ -209,7 +262,7 @@ c.int <- \() {
     vorschlag.theme
 }
 
-#Frage 3
+# Frage 3
 cor.mI.loc <- \() {
   temp.df <- heat.waves |>
     filter(Ort.ID != 9999, DateCentered(Beginn, Ende) != 2026) |>
@@ -309,7 +362,7 @@ k.Int.p.season <- \() {
   
   ggplot(temp.df.fin, aes(Saison.Jahr, k.Int.Mittel.rel, colour = Saison)) +
     geom_line(linewidth = 1.5) +
-    #coord_cartesian(ylim = c(0, 2)) +
+    # coord_cartesian(ylim = c(0, 2)) +
     scale_colour_manual(values = c("#0077B0", "#50D050", "#FFB300", "#A02A30", "black")) +
     labs(title = "kumulierte Intensität pro Jahreszeit",
          subtitle = "dt. gleitendes Mittel (5 Jahre, zentriert)",
@@ -322,7 +375,7 @@ k.Int.p.season <- \() {
   
 
 
-#Frage 4
+# Frage 4
 cor.mI.dur <- \() {
   temp.df <- heat.waves |>
     filter(Ort.ID != 9999)
@@ -365,7 +418,7 @@ m.int.table <- tibble(
 
 
 
-#frage 2
+# frage 2
 hw.p.yr2 <- hw.p.yr +
   geom_col(
     data = heat.waves |>
@@ -434,7 +487,7 @@ f2duration2 <- ggplot(temp.dur.f, aes(Jahr)) +
   vorschlag.theme
 
 
-#spike 1987
-#heat.waves |> filter(Ort.ID == 9999, year(Beginn) == 1987) |> select(Beginn, Ende, Dauer, Intensität.m) |> arrange(desc(Dauer))
+# spike 1987
+# heat.waves |> filter(Ort.ID == 9999, year(Beginn) == 1987) |> select(Beginn, Ende, Dauer, Intensität.m) |> arrange(desc(Dauer))
 
-#nur 2 Hitzewellen
+# nur 2 Hitzewellen
