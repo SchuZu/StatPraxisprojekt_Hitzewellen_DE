@@ -1,8 +1,8 @@
 ---
 title: "Entwicklung von Temperaturextrem- tagen und Hitzewellen 
 in Deutschland"
-author: "Gero, Levin, Eric"
-date: "2026"
+author: "Gero Schulze Zumkley, Levin Preuß, Eric Süßmilch Xicota"
+date: "11/1/2026"
 format: 
   revealjs:
     slide-number: c
@@ -103,7 +103,12 @@ $$
 :::
 
 ## Anzahl der Hitzewellen
-<p class="subtitle">deutsches Mittel</p>
+
+<p class="subtitle">
+
+deutsches Mittel
+
+</p>
 
 ```{r}
 #| label: Hitzewellen pro Jahr
@@ -137,7 +142,12 @@ m.int.avg() + live.theme
 ```
 
 ## Regionale Unterschiede
-<p class="subtitle">Mittlere Intensität</p>
+
+<p class="subtitle">
+
+Mittlere Intensität
+
+</p>
 
 ```{r}
 #| label: Karte mittlere Intensität je Station
@@ -148,9 +158,14 @@ m.int.avg() + live.theme
 cor.mI.loc(TRUE)
 ```
 
-
 ## Assoziation Hitzewellen
-<p class="subtitle">Dauer und mittlere Intensität</p>
+
+<p class="subtitle">
+
+Dauer und mittlere Intensität
+
+</p>
+
 ```{r}
 #| label: Korrelation mittlere Intensität - Dauer
 #| echo: false
@@ -180,8 +195,12 @@ $$
 $$
 
 ## zeitliche Änderung der kumulierten Intensität regional
-<p class="subtitle">Zunahme 2021-2025 ggü. 1981-1985</p>
 
+<p class="subtitle">
+
+Zunahme 2021-2025 ggü. 1981-1985
+
+</p>
 
 ```{r}
 #| label: zeitliche Änderung der kumulierten Intensität regional
@@ -203,9 +222,13 @@ change.c.int() + live.theme
 c.int.avg() + live.theme
 ```
 
-
 ## Saisonale Unterschiede
-<p class="subtitle">Deutsches gleitendes Mittel (5-Jahre, zentriert)</p>
+
+<p class="subtitle">
+
+Deutsches gleitendes Mittel (5-Jahre, zentriert)
+
+</p>
 
 ```{r}
 #| label: kumulierte Intensität pro Jahreszeit
@@ -249,4 +272,3 @@ dur.hw.rel
 ```{r}
 cor.mI.dur.loc()
 ```
-
